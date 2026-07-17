@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SpendLogic - New Project</title>
+<!-- Tailwind CSS v3 CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Custom Tailwind Configuration for specific brand colors -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'spendlogic-dark': '#121212',
+            'spendlogic-card': '#1a1a1a',
+            'spendlogic-border': '#2d322f',
+            'spendlogic-accent': '#1ec68c',
+            'spendlogic-text-muted': '#a0a0a0',
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: CustomStyles -->
+<style data-purpose="form-specific-overrides">
+    /* Custom styles for inputs to match the dark aesthetic and border styles */
+    input, textarea, select {
+      background-color: transparent !important;
+      border: 1px solid #2d322f !important;
+      color: #ffffff !important;
+      border-radius: 0.5rem !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #1ec68c !important;
+      ring-color: #1ec68c !important;
+      outline: none !important;
+    }
+    ::placeholder {
+      color: #555555 !important;
+    }
+    /* Removing default date picker icon styling for custom look if needed, 
+       but standard browser calendar is functional */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+  </style>
+<!-- END: CustomStyles -->
+</head>
+<body class="bg-spendlogic-dark text-white font-sans min-h-screen flex flex-col">
+<!-- BEGIN: MainHeader -->
+<header class="p-4 flex items-center justify-between border-b border-spendlogic-border sticky top-0 bg-spendlogic-dark z-10">
+<button aria-label="Go back" class="p-2 text-spendlogic-accent">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<h1 class="text-lg font-medium text-spendlogic-accent">New Project</h1>
+<div class="w-10"></div> <!-- Spacer for centering -->
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: ProjectForm -->
+<main class="flex-grow p-4 space-y-6 overflow-y-auto">
+<form class="space-y-6 pb-24" id="new-project-form">
+<!-- BEGIN: CoreDetailsSection -->
+<section class="p-5 border border-spendlogic-border rounded-2xl bg-spendlogic-card/30" data-purpose="core-details">
+<div class="flex items-center gap-3 mb-6">
+<span class="text-spendlogic-accent">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<h2 class="text-lg font-semibold">Core Details</h2>
+</div>
+<div class="space-y-5">
+<!-- Project ID Field -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="project-id">Project ID</label>
+<input class="w-full py-3 px-4 text-base" id="project-id" placeholder="e.g. PRJ-2024-001" type="text">
+</div>
+<!-- Project Name Field -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="project-name">Project Name *</label>
+<input class="w-full py-3 px-4 text-base" id="project-name" placeholder="Enter project name" required="" type="text">
+</div>
+<!-- Objective / Subtitle Field -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="objective">Objective / Subtitle</label>
+<textarea class="w-full py-3 px-4 text-base resize-none" id="objective" placeholder="Brief description of the project goal..." rows="4"></textarea>
+</div>
+</div>
+</section>
+<!-- END: CoreDetailsSection -->
+<!-- BEGIN: BudgetAllocationSection -->
+<section class="p-5 border border-spendlogic-border rounded-2xl bg-spendlogic-card/30" data-purpose="budget-allocation">
+<div class="flex items-center gap-3 mb-6">
+<span class="text-spendlogic-accent">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<h2 class="text-lg font-semibold">Budget Allocation</h2>
+</div>
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="total-budget">Total Budget *</label>
+<div class="relative flex items-center">
+<input class="w-full py-4 px-4 text-3xl font-medium tracking-tight" id="total-budget" placeholder="0.00" required="" step="0.01" type="number">
+<div class="absolute right-4 flex items-center pointer-events-none">
+<span class="text-spendlogic-text-muted text-sm mr-1">USD</span>
+<svg class="h-4 w-4 text-spendlogic-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- END: BudgetAllocationSection -->
+<!-- BEGIN: TimelineStatusSection -->
+<section class="p-5 border border-spendlogic-border rounded-2xl bg-spendlogic-card/30" data-purpose="timeline-status">
+<div class="flex items-center gap-3 mb-6">
+<span class="text-spendlogic-accent">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</span>
+<h2 class="text-lg font-semibold">Timeline &amp; Status</h2>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-5">
+<!-- Start Date -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="start-date">Start Date</label>
+<input class="w-full py-3 px-3 text-sm" id="start-date" type="date">
+</div>
+<!-- End Date -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="end-date">End Date</label>
+<input class="w-full py-3 px-3 text-sm" id="end-date" type="date">
+</div>
+</div>
+<!-- Initial Status Selector -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-bold text-spendlogic-text-muted uppercase tracking-wider" for="initial-status">Initial Status</label>
+<div class="relative">
+<select class="w-full py-3 px-4 appearance-none" id="initial-status">
+<option value="planning">Planning</option>
+<option value="active">Active</option>
+<option value="on-hold">On Hold</option>
+<option value="completed">Completed</option>
+</select>
+<div class="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+<svg class="h-5 w-5 text-spendlogic-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- END: TimelineStatusSection -->
+</form>
+</main>
+<!-- END: ProjectForm -->
+<!-- BEGIN: StickyBottomAction -->
+<div class="fixed bottom-0 left-0 right-0 p-4 bg-spendlogic-dark border-t border-spendlogic-border">
+<button class="w-full bg-spendlogic-accent hover:bg-emerald-500 text-spendlogic-dark font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 transition-colors" form="new-project-form" type="submit">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+      Create Project
+    </button>
+</div>
+<!-- END: StickyBottomAction -->
+</body></html>

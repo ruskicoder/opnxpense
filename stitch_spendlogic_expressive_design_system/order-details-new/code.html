@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Order Details - SpendLogic</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#3c4a42",
+                        "on-tertiary": "#472a00",
+                        "on-primary": "#003824",
+                        "on-secondary-fixed-variant": "#2c4677",
+                        "warning-amber": "#e29100",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container-highest": "#353534",
+                        "tertiary-container": "#ffb95f",
+                        "inverse-primary": "#006c4a",
+                        "on-secondary": "#122f5f",
+                        "surface-container-high": "#2a2a2a",
+                        "error-container": "#93000a",
+                        "surface-tint": "#4edea3",
+                        "emerald-container": "#10b981",
+                        "surface": "#131313",
+                        "primary-fixed-dim": "#4edea3",
+                        "on-secondary-fixed": "#001a42",
+                        "secondary-fixed": "#d8e2ff",
+                        "on-error": "#690005",
+                        "outline": "#86948a",
+                        "surface-variant": "#353534",
+                        "tertiary": "#ffddb8",
+                        "tertiary-fixed": "#ffddb8",
+                        "on-primary-fixed-variant": "#005236",
+                        "surface-dim": "#131313",
+                        "surface-container": "#1f1f1f",
+                        "on-primary-fixed": "#002114",
+                        "on-tertiary-container": "#754900",
+                        "error-red": "#ffb4ab",
+                        "background": "#131313",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "secondary": "#adc6ff",
+                        "secondary-container": "#2c4677",
+                        "on-error-container": "#ffdad6",
+                        "primary-container": "#4edea3",
+                        "on-primary-container": "#005f40",
+                        "primary": "#6ffbbe",
+                        "on-secondary-container": "#9cb5ed",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "on-emerald-container": "#00422b",
+                        "surface-bright": "#393939",
+                        "primary-fixed": "#6ffbbe",
+                        "on-tertiary-fixed": "#2a1700",
+                        "error": "#ffb4ab",
+                        "on-surface-variant": "#bbcac0",
+                        "on-background": "#e5e2e1",
+                        "inverse-on-surface": "#313030",
+                        "on-surface": "#e5e2e1",
+                        "surface-container-low": "#1c1b1b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xl": "32px",
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "sm": "8px",
+                        "lg": "24px",
+                        "container-margin": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-md": ["JetBrains Mono"],
+                        "label-sm": ["JetBrains Mono"],
+                        "display-lg": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #131313;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #353534;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+<!-- Header Section -->
+<header class="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-outline-variant">
+<div class="flex items-center p-4 justify-between">
+<div class="text-white flex size-12 shrink-0 items-center cursor-pointer hover:bg-surface-container-high rounded-full transition-colors" data-icon="ArrowLeft" data-size="24px" data-weight="regular">
+<span class="material-symbols-outlined">arrow_back</span>
+</div>
+<h2 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 px-2">ORD-2023-889</h2>
+<div class="flex w-12 items-center justify-end">
+<button class="flex size-12 cursor-pointer items-center justify-center rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-white">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Breadcrumbs -->
+<nav class="px-4 pb-3 pt-1">
+<p class="text-on-surface-variant text-xs font-medium leading-normal flex gap-1 flex-wrap">
+<span class="underline">Home</span> / 
+                    <span class="underline">Projects</span> / 
+                    <span class="underline">EXE201</span> / 
+                    <span class="text-primary font-bold">ORD-2023-889</span>
+</p>
+</nav>
+</header>
+<main class="flex-1 pb-40">
+<!-- Supplier Summary Card -->
+<div class="p-4">
+<div class="flex @container gap-4 bg-surface-container p-4 rounded-xl border border-outline-variant">
+<div class="flex w-full flex-col gap-4 items-start">
+<div class="flex gap-4 items-center">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-lg size-16 ring-1 ring-outline-variant" data-alt="A macro photograph of a sleek, dark industrial building with glass and steel architecture. The lighting is low-key with sharp cyan and emerald highlights reflecting off the metallic surfaces. The atmosphere is professional, modern, and high-tech, fitting for a major supply corporation." style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuD42rRENuTdTn9Bc6yY3ZFtJpxLDgWZJ1DaZtGGPr6VwRD_Y-0N4DwKgYaYjfuoaF9MrpG6R91TL5uS7660mSJmn6KEW7-0cLdZ33ixeWfs5CZgEpgbgDHKvj9iDvj2t043NyNDiRCiyBNQK_aZpYxF4UIsSb0KcTNMVaugEf82vKCgtB3R4RiA6QJzMRTc-tCGBR_tdQCBujQQWxmaj5r81jMGKnXz3iDwv29e4bf40dbrHswQZu2DvFnuSA5rB7IP46gA_DgAZu4");'>
+</div>
+<div class="flex flex-col">
+<p class="text-white text-xl font-bold leading-tight tracking-tight">TechBuild Inc</p>
+<p class="text-primary text-lg font-bold leading-normal font-label-md">₫ 45,600,000</p>
+<p class="text-on-surface-variant text-sm font-normal">Construction Materials Supplier</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Group A: Structural Section -->
+<div class="mt-4">
+<div class="px-4 py-2 flex items-center justify-between">
+<h3 class="text-white text-lg font-bold">Group A: Structural</h3>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+</div>
+<div class="bg-surface-container-low border-y border-outline-variant">
+<!-- Item 01 -->
+<div class="flex items-start gap-3 p-4 border-b border-outline-variant/30">
+<input class="mt-1 rounded bg-surface-container border-outline text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="text-on-surface font-semibold text-base">Steel Beams</h4>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">edit</span>
+<span class="material-symbols-outlined text-error text-sm cursor-pointer">delete</span>
+</div>
+</div>
+<p class="text-on-surface-variant text-xs mt-0.5">Variant: <span class="text-on-surface">Grade H</span></p>
+<div class="flex justify-between items-end mt-2">
+<p class="text-on-surface-variant text-xs font-label-md">45 pcs × 500,000₫</p>
+<p class="text-white font-bold font-label-md">₫ 22,500,000</p>
+</div>
+</div>
+</div>
+<!-- Item 02 -->
+<div class="flex items-start gap-3 p-4 border-b border-outline-variant/30">
+<input class="mt-1 rounded bg-surface-container border-outline text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="text-on-surface font-semibold text-base">Concrete Mix</h4>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">edit</span>
+<span class="material-symbols-outlined text-error text-sm cursor-pointer">delete</span>
+</div>
+</div>
+<p class="text-on-surface-variant text-xs mt-0.5">Variant: <span class="text-on-surface">50kg bags</span></p>
+<div class="flex justify-between items-end mt-2">
+<p class="text-on-surface-variant text-xs font-label-md">120 bags × 100,000₫</p>
+<p class="text-white font-bold font-label-md">₫ 12,000,000</p>
+</div>
+</div>
+</div>
+<!-- Group Sub-ledger -->
+<div class="bg-surface-container-high/40 px-4 py-3 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">receipt_long</span>
+<span class="text-on-surface text-sm font-medium">Group VAT (8%)</span>
+</div>
+<p class="text-primary font-bold font-label-md">+₫ 2,760,000</p>
+</div>
+</div>
+</div>
+<!-- Ungrouped Items -->
+<div class="mt-6">
+<h3 class="px-4 py-2 text-on-surface-variant text-xs font-bold uppercase tracking-wider">Ungrouped Items</h3>
+<!-- Item 03 -->
+<div class="bg-surface-container-low border-y border-outline-variant">
+<div class="flex items-start gap-3 p-4">
+<input class="mt-1 rounded bg-surface-container border-outline text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<h4 class="text-on-surface font-semibold text-base">Copper Wiring</h4>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">edit</span>
+<span class="material-symbols-outlined text-error text-sm cursor-pointer">delete</span>
+</div>
+</div>
+<p class="text-on-surface-variant text-xs mt-0.5">Variant: <span class="text-on-surface">2.5mm</span></p>
+<div class="flex justify-between items-end mt-2">
+<p class="text-on-surface-variant text-xs font-label-md">15 rolls × 200,000₫</p>
+<p class="text-white font-bold font-label-md">₫ 3,000,000</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Modular Expenses Section -->
+<div class="mt-8 px-4">
+<h3 class="text-white text-lg font-bold mb-3">Order-level Expenses</h3>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">local_shipping</span>
+<p class="text-on-surface text-sm">Standard Shipping</p>
+</div>
+<div class="flex items-center gap-4">
+<p class="text-on-surface font-label-md font-bold">+₫ 25,000</p>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">edit</span>
+<span class="material-symbols-outlined text-error text-sm cursor-pointer">delete</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low border border-outline-variant/30">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">toll</span>
+<p class="text-on-surface text-sm">Platform Fee</p>
+</div>
+<div class="flex items-center gap-4">
+<p class="text-on-surface font-label-md font-bold">+₫ 50,000</p>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">edit</span>
+<span class="material-symbols-outlined text-error text-sm cursor-pointer">delete</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low border border-outline-variant/30 border-dashed border-tertiary-container/50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary">sell</span>
+<p class="text-on-surface text-sm">Volume Discount</p>
+</div>
+<div class="flex items-center gap-4">
+<p class="text-tertiary font-label-md font-bold">-₫ 100,000</p>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">edit</span>
+<span class="material-symbols-outlined text-error text-sm cursor-pointer">delete</span>
+</div>
+</div>
+</div>
+</div>
+<button class="mt-4 w-full flex items-center justify-center gap-2 py-3 border border-outline border-dashed rounded-xl text-primary font-bold hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined">add_circle</span>
+                    Add Expense
+                </button>
+</div>
+</main>
+<!-- Fixed Bottom Interface -->
+<div class="fixed bottom-0 left-0 right-0 z-50">
+<!-- Contextual Action Panel -->
+<div class="px-4 py-3 bg-surface-container-high border-t border-outline-variant shadow-2xl translate-y-0 transition-transform">
+<div class="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+<div class="flex items-center gap-2 shrink-0">
+<input class="rounded bg-surface-container border-outline text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+<span class="text-white text-sm font-bold whitespace-nowrap">0 Selected</span>
+</div>
+<div class="h-6 w-px bg-outline-variant mx-1"></div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold hover:brightness-110">
+<span class="material-symbols-outlined text-base">add</span>
+                            Add
+                        </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline text-on-surface text-xs font-bold">
+<span class="material-symbols-outlined text-base">edit</span>
+                            Modify
+                        </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline text-on-surface text-xs font-bold">
+<span class="material-symbols-outlined text-base">workspaces</span>
+                            Group
+                        </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-error-container text-on-error-container text-xs font-bold">
+<span class="material-symbols-outlined text-base">delete</span>
+                            Delete
+                        </button>
+</div>
+</div>
+</div>
+<!-- Grand Total Card -->
+<div class="bg-surface px-4 py-4 border-t border-outline-variant">
+<div class="flex justify-between items-center">
+<div class="flex flex-col">
+<span class="text-on-surface-variant text-xs font-bold uppercase tracking-widest">Grand Total</span>
+<span class="text-white text-2xl font-bold font-label-md tracking-tight">₫ 45,600,000</span>
+</div>
+<button class="bg-primary text-on-primary px-8 py-3 rounded-full font-bold text-base shadow-[0_0_20px_rgba(78,222,163,0.3)] hover:scale-105 active:scale-95 transition-all">
+                        Checkout
+                    </button>
+</div>
+</div>
+<!-- Bottom Navigation Shared Asset -->
+<div class="flex gap-2 border-t border-[#274438] bg-[#1c3128] px-4 pb-3 pt-2">
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-[#97c3b1]" href="#">
+<div class="text-[#97c3b1] flex h-8 items-center justify-center" data-icon="House" data-size="24px" data-weight="regular">
+<span class="material-symbols-outlined">home</span>
+</div>
+<p class="text-[#97c3b1] text-xs font-medium leading-normal tracking-[0.015em]">Home</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-[#97c3b1]" href="#">
+<div class="text-[#97c3b1] flex h-8 items-center justify-center" data-icon="Folder" data-size="24px" data-weight="regular">
+<span class="material-symbols-outlined">folder</span>
+</div>
+<p class="text-[#97c3b1] text-xs font-medium leading-normal tracking-[0.015em]">Projects</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 rounded-full text-white" href="#">
+<div class="text-white flex h-8 items-center justify-center" data-icon="ListChecks" data-size="24px" data-weight="fill" style="font-variation-settings: 'FILL' 1;">
+<span class="material-symbols-outlined">list_alt</span>
+</div>
+<p class="text-white text-xs font-medium leading-normal tracking-[0.015em]">Orders</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-[#97c3b1]" href="#">
+<div class="text-[#97c3b1] flex h-8 items-center justify-center" data-icon="Gear" data-size="24px" data-weight="regular">
+<span class="material-symbols-outlined">settings</span>
+</div>
+<p class="text-[#97c3b1] text-xs font-medium leading-normal tracking-[0.015em]">Settings</p>
+</a>
+</div>
+</div>
+</div>
+<script>
+        // Micro-interaction for selecting items
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        const selectedLabel = document.querySelector('.whitespace-nowrap');
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const count = Array.from(checkboxes).filter(c => c.checked).length;
+                selectedLabel.textContent = `${count} Selected`;
+                
+                // Visual feedback on selection bar
+                const panel = selectedLabel.closest('.bg-surface-container-high');
+                if(count > 0) {
+                    panel.classList.add('ring-1', 'ring-primary/30');
+                } else {
+                    panel.classList.remove('ring-1', 'ring-primary/30');
+                }
+            });
+        });
+
+        // Hide navigation on scroll down, show on scroll up (optional UX touch)
+        let lastScrollTop = 0;
+        const totalCard = document.querySelector('.bg-surface');
+        window.addEventListener('scroll', () => {
+            let st = window.pageYOffset || document.documentElement.scrollTop;
+            if (st > lastScrollTop && st > 100) {
+                // downscroll
+            } else {
+                // upscroll
+            }
+            lastScrollTop = st <= 0 ? 0 : st;
+        }, false);
+    </script>
+</body></html>

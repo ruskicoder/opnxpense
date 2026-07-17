@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SpendLogic - Analytics &amp; Reports</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style data-purpose="custom-fonts-and-colors">
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #121212; /* AMOLED Dark */
+      color: #E0E0E0;
+    }
+    
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .text-emerald {
+      color: #10B981; /* Emerald Green */
+    }
+    
+    .bg-emerald {
+      background-color: #10B981;
+    }
+    
+    .bg-emerald-light {
+      background-color: rgba(16, 185, 129, 0.2);
+    }
+    
+    .border-emerald {
+      border-color: #10B981;
+    }
+    
+    .bg-card {
+      background-color: #1E1E1E;
+    }
+    
+    .text-muted {
+      color: #A0A0A0;
+    }
+    
+    .bg-risk {
+      background-color: #2D1B1C;
+    }
+    
+    .text-risk {
+      color: #F87171;
+    }
+    
+    .border-risk {
+      border-color: rgba(248, 113, 113, 0.2);
+    }
+    
+    /* Scrollbar hiding for horizontal scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased pb-24 selection:bg-emerald selection:text-white">
+<!-- BEGIN: TopNavigation -->
+<header class="sticky top-0 z-50 bg-[#121212] border-b border-gray-800 px-4 py-4 flex items-center justify-between">
+<a href="{{DATA:SCREEN:SCREEN_62}}" aria-label="Back to Home" class="text-emerald focus:outline-none"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+<div class="text-emerald font-bold text-xl tracking-tight">SpendLogic</div>
+<button aria-label="Search" class="text-emerald focus:outline-none">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</header>
+<!-- END: TopNavigation -->
+<main class="px-4 py-6 space-y-6">
+<!-- BEGIN: HeaderSection -->
+<section>
+<h1 class="text-2xl font-bold text-white mb-1">Analytics &amp; Reports</h1>
+<p class="text-sm text-muted">Monthly budget and spending overview</p>
+<!-- Time Filters -->
+<div class="mt-4 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+<button class="px-4 py-1.5 rounded-full bg-emerald text-[#121212] text-sm font-medium font-mono whitespace-nowrap">This Month</button>
+<button class="px-4 py-1.5 rounded-full bg-transparent border border-gray-700 text-gray-300 text-sm font-medium font-mono whitespace-nowrap hover:bg-gray-800 transition-colors">Last Month</button>
+<button class="px-4 py-1.5 rounded-full bg-transparent border border-gray-700 text-gray-300 text-sm font-medium font-mono whitespace-nowrap flex items-center gap-1.5 hover:bg-gray-800 transition-colors">
+<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M5.75 2a.75.75 0 01.75.75V4h7V2.75a.75.75 0 011.5 0V4h.25A2.75 2.75 0 0118 6.75v8.5A2.75 2.75 0 0115.25 18H4.75A2.75 2.75 0 012 15.25v-8.5A2.75 2.75 0 014.75 4H5V2.75A.75.75 0 015.75 2zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75z" fill-rule="evenodd"></path>
+</svg>
+          Custom Range
+        </button>
+</div>
+</section>
+<!-- END: HeaderSection -->
+<!-- BEGIN: KPI Cards -->
+<section class="space-y-4">
+<!-- Total Spend Card -->
+<div class="bg-card rounded-2xl p-5 shadow-lg border border-gray-800/50">
+<div class="flex items-center gap-2 text-muted mb-2">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-xs font-semibold tracking-wider font-mono uppercase">Total Spend</span>
+</div>
+<div class="text-4xl font-bold text-white mb-2 font-mono">
+          452.8M ₫
+        </div>
+<div class="flex items-center gap-1 text-emerald text-xs font-mono">
+<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M12.577 4.878a.75.75 0 01.919-.53l4.78 1.281a.75.75 0 01.531.919l-1.281 4.78a.75.75 0 01-1.449-.387l.81-3.022-5.658 5.658a.75.75 0 01-1.06 0l-2.83-2.83-3.03 3.03a.75.75 0 01-1.06-1.06l3.56-3.56a.75.75 0 011.06 0l2.83 2.83 5.128-5.128-3.022.81a.75.75 0 01-.387-1.449z" fill-rule="evenodd"></path>
+</svg>
+<span class="">+12.5% vs last month</span>
+</div>
+</div>
+<!-- Remaining Budget Card -->
+<div class="bg-card rounded-2xl p-5 shadow-lg border border-gray-800/50">
+<div class="flex items-center gap-2 text-muted mb-2">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-xs font-semibold tracking-wider font-mono uppercase">Remaining Budget</span>
+</div>
+<div class="text-4xl font-bold text-white mb-4 font-mono">
+          1.2B ₫
+        </div>
+<!-- Progress Bar -->
+<div class="w-full bg-gray-700 rounded-full h-1.5 mb-2">
+<div class="bg-emerald h-1.5 rounded-full" style="width: 27.3%"></div>
+</div>
+<div class="flex justify-between text-xs text-muted font-mono">
+<span class="">27.3% utilized</span>
+<span class="">Total: 4.4B ₫</span>
+</div>
+</div>
+</section>
+<!-- END: KPI Cards -->
+<!-- BEGIN: Risk Alert -->
+<section>
+<div class="bg-risk rounded-2xl p-5 border border-risk relative">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2 text-risk">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-xs font-semibold tracking-wider font-mono uppercase">Risk Alert</span>
+</div>
+<button aria-label="View Details" class="text-risk hover:text-white transition-colors">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<h3 class="text-2xl font-bold text-white mb-2">3 Failed Txns</h3>
+<p class="text-sm text-gray-300">Requires immediate attention to prevent vendor blocks.</p>
+</div>
+</section>
+<!-- END: Risk Alert -->
+<!-- BEGIN: Charts Section -->
+<section class="space-y-6">
+<!-- By Category Donut Chart -->
+<div class="bg-card rounded-2xl p-5 border border-gray-800/50">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-lg font-semibold text-white">By Category</h2>
+<button aria-label="More options" class="text-muted hover:text-white">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<div class="relative w-48 h-48 mx-auto mb-6">
+<canvas id="categoryChart" width="192" height="192" style="display: block; box-sizing: border-box; height: 192px; width: 192px;"></canvas>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+<span class="text-sm text-white font-medium">Total</span>
+<span class="text-xl font-bold text-emerald font-mono">452M</span>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center text-sm">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-[#10B981]"></div>
+<span class="text-gray-300">Marketing</span>
+</div>
+<span class="font-mono text-white">60%</span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-[#3B82F6]"></div>
+<span class="text-gray-300">IT Ops</span>
+</div>
+<span class="font-mono text-white">20%</span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div>
+<span class="text-gray-300">HR</span>
+</div>
+<span class="font-mono text-white">20%</span>
+</div>
+</div>
+</div>
+<!-- Spending Trend Line Chart -->
+<div class="bg-card rounded-2xl p-5 border border-gray-800/50">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-lg font-semibold text-white">Spending Trend (6 Mo)</h2>
+<button aria-label="Expand" class="text-muted hover:text-white">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<div class="w-full h-48 relative">
+<canvas id="trendChart" width="316" height="192" style="display: block; box-sizing: border-box; height: 192px; width: 316px;"></canvas>
+</div>
+</div>
+</section>
+<!-- END: Charts Section -->
+<!-- BEGIN: Top Project Breakdown -->
+<section>
+<div class="bg-card rounded-2xl border border-gray-800/50 overflow-hidden">
+<div class="p-5 flex justify-between items-center border-b border-gray-800">
+<div class="flex items-center gap-3">
+<svg class="w-6 h-6 text-emerald" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h2 class="text-lg font-semibold text-white leading-tight">Top Project<br>Breakdown</h2>
+</div>
+<a class="text-emerald text-sm font-medium hover:underline font-mono" href="#">View<br>All</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-[#242424] text-[10px] uppercase tracking-wider text-muted font-mono">
+<th class="py-3 px-4 font-semibold">Project Name</th>
+<th class="py-3 px-4 font-semibold">Department</th>
+<th class="py-3 px-4 font-semibold text-right">Budget<br>Consumed</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-800 text-sm">
+<tr class="hover:bg-gray-800/30 transition-colors">
+<td class="py-4 px-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-gray-800 flex items-center justify-center text-emerald font-mono text-xs border border-gray-700">Q3</div>
+<span class="text-white font-medium">Q3 Launch<br>Campaign</span>
+</td>
+<td class="py-4 px-4 text-gray-300">Marketing</td>
+<td class="py-4 px-4 text-right font-mono text-white">124.5M<br>₫</td>
+</tr>
+<tr class="hover:bg-gray-800/30 transition-colors">
+<td class="py-4 px-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-gray-800 flex items-center justify-center text-emerald font-mono text-xs border border-gray-700">SR</div>
+<span class="text-white font-medium">Server<br>Refresh<br>2024</span>
+</td>
+<td class="py-4 px-4 text-gray-300">IT Ops</td>
+<td class="py-4 px-4 text-right font-mono text-white">89.2M ₫</td>
+</tr>
+<tr class="hover:bg-gray-800/30 transition-colors">
+<td class="py-4 px-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-gray-800 flex items-center justify-center text-emerald font-mono text-xs border border-gray-700">TR</div>
+<span class="text-white font-medium">Annual<br>Retreat</span>
+</td>
+<td class="py-4 px-4 text-gray-300">HR</td>
+<td class="py-4 px-4 text-right font-mono text-white">45.0M ₫</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- END: Top Project Breakdown -->
+</main>
+<!-- BEGIN: BottomNavigation -->
+<nav class="fixed bottom-0 left-0 w-full bg-[#121212] border-t border-gray-800 flex justify-around items-center py-2 px-2 z-50">
+<a class="flex flex-col items-center p-2 text-muted hover:text-emerald transition-colors" href="{{DATA:SCREEN:SCREEN_62}}">
+<svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-mono">Home</span>
+</a>
+<a class="flex flex-col items-center p-2 text-muted hover:text-emerald transition-colors" href="{{DATA:SCREEN:SCREEN_57}}">
+<svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-mono">Projects</span>
+</a>
+<a class="flex flex-col items-center p-2 text-muted hover:text-emerald transition-colors" href="#">
+<svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-mono">Add</span>
+</a>
+<a class="flex flex-col items-center px-4 py-2 bg-emerald text-[#121212] rounded-xl" href="#">
+<svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-bold font-mono">Analytics</span>
+</a>
+<a class="flex flex-col items-center p-2 text-muted hover:text-emerald transition-colors" href="{{DATA:SCREEN:SCREEN_35}}">
+<svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="text-[10px] font-mono">Settings</span>
+</a>
+</nav>
+<!-- END: BottomNavigation -->
+<script data-purpose="charts-initialization">
+    document.addEventListener('DOMContentLoaded', function() {
+      // Common chart configuration for dark theme
+      Chart.defaults.color = '#A0A0A0';
+      Chart.defaults.font.family = "'JetBrains Mono', monospace";
+      
+      // Category Donut Chart
+      const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+      new Chart(ctxCategory, {
+        type: 'doughnut',
+        data: {
+          labels: ['Marketing', 'IT Ops', 'HR', 'Other'],
+          datasets: [{
+            data: [60, 20, 20, 0], // The design shows 3 segments
+            backgroundColor: [
+              '#10B981', // Emerald
+              '#3B82F6', // Blue
+              '#F59E0B', // Amber
+              '#333333'  // Dark gray for remaining if needed
+            ],
+            borderWidth: 0,
+            cutout: '75%'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false // We built a custom legend in HTML
+            },
+            tooltip: {
+              enabled: false // Disable tooltips for cleaner look as per design
+            }
+          }
+        }
+      });
+
+      // Spending Trend Line Chart
+      const ctxTrend = document.getElementById('trendChart').getContext('2d');
+      
+      // Create gradient for the line chart fill
+      let gradient = ctxTrend.createLinearGradient(0, 0, 0, 200);
+      gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
+      gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+      new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Spending',
+            data: [15, 18, 45, 70, 55, 75], // Approximate data points from the image
+            borderColor: '#10B981',
+            backgroundColor: gradient,
+            borderWidth: 3,
+            tension: 0.4, // Smooth curve
+            fill: true,
+            pointBackgroundColor: '#121212',
+            pointBorderColor: '#10B981',
+            pointBorderWidth: 2,
+            pointRadius: [0, 5, 0, 5, 0, 0], // Only show specific points as in design
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              enabled: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100, // Approximate max based on 100M label
+              ticks: {
+                callback: function(value) {
+                  if (value === 0) return '0M';
+                  if (value === 50) return '50M';
+                  if (value === 100) return '100M';
+                  return '';
+                },
+                maxTicksLimit: 3,
+                font: {
+                  size: 10
+                }
+              },
+              grid: {
+                color: 'rgba(255, 255, 255, 0.05)',
+                drawBorder: false,
+              },
+              border: {
+                 display: false
+              }
+            },
+            x: {
+              grid: {
+                display: false,
+                drawBorder: false
+              },
+              ticks: {
+                font: {
+                  size: 10
+                }
+              },
+              border: {
+                 display: false
+              }
+            }
+          }
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

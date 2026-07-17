@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SpendLogic - Order Reconciler</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: JetBrains Mono for spreadsheet feel -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              green: '#2ecc71',
+              dark: '#0a0f0d',
+              surface: '#121916',
+              border: '#2a312e',
+              muted: '#8b9491'
+            }
+          },
+          fontFamily: {
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-styles">
+    body {
+      background-color: #0a0f0d;
+      color: #e0e6e4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    /* Custom scrollbar for spreadsheet feel */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a312e;
+      border-radius: 2px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+<!-- BEGIN: Top Navigation Bar -->
+<header class="bg-brand-dark px-4 py-3 flex items-center justify-between border-b border-brand-border">
+<div class="flex items-center gap-4">
+<button class="text-brand-green" data-purpose="menu-toggle">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<h1 class="text-xl font-bold text-brand-green tracking-tight">SpendLogic</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-brand-green">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</header>
+<!-- END: Top Navigation Bar -->
+<!-- BEGIN: Spreadsheet Toolbar -->
+<div class="bg-brand-surface border-b border-brand-border px-2 py-1.5 flex items-center gap-3 overflow-x-auto no-scrollbar">
+<button class="p-1 text-brand-muted hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-1 text-brand-muted hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4h13M3 8h9m-9 4h9m5-1v12m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<div class="h-6 w-px bg-brand-border mx-1"></div>
+<button class="p-1 font-bold text-brand-muted hover:text-white">B</button>
+<button class="p-1 italic text-brand-muted hover:text-white">I</button>
+<div class="h-6 w-px bg-brand-border mx-1"></div>
+<button class="p-1 text-brand-muted hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-1 text-brand-muted hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="flex items-center gap-1 px-3 py-1 bg-brand-green/20 text-brand-green rounded text-sm font-medium border border-brand-green/30 ml-auto whitespace-nowrap">
+<span class="text-lg">+</span> Row
+    </button>
+<button class="p-1 text-brand-muted hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-1 text-brand-muted hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+</div>
+<!-- END: Spreadsheet Toolbar -->
+<!-- BEGIN: Formula Bar -->
+<div class="bg-brand-dark px-3 py-2 flex items-center gap-3 border-b border-brand-border">
+<div class="bg-brand-surface border border-brand-border rounded px-3 py-1 text-xs font-mono text-brand-muted">
+      F3
+    </div>
+<div class="flex items-center gap-2 flex-1 font-mono text-sm">
+<span class="text-brand-muted italic">fx</span>
+<span class="text-white">=Sum(Items) + Fees - Discounts</span>
+</div>
+</div>
+<!-- END: Formula Bar -->
+<!-- BEGIN: Tabs Navigation -->
+<div class="bg-brand-dark flex items-center border-b border-brand-border overflow-x-auto no-scrollbar">
+<button class="px-4 py-3 text-sm font-medium text-brand-green border-b-2 border-brand-green bg-brand-green/10 whitespace-nowrap">ORD-2023-889</button>
+<button class="px-4 py-3 text-sm font-medium text-brand-muted border-b-2 border-transparent whitespace-nowrap">Pending (2)</button>
+<button class="px-4 py-3 text-sm font-medium text-brand-muted border-b-2 border-transparent whitespace-nowrap">Archived</button>
+<button class="px-4 py-3 text-brand-muted">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+<!-- END: Tabs Navigation -->
+<!-- BEGIN: Spreadsheet Grid Area -->
+<main class="flex-1 overflow-auto bg-brand-dark">
+<table class="w-full border-collapse text-xs md:text-sm">
+<thead class="sticky top-0 bg-brand-surface z-10 shadow-sm">
+<tr class="text-left text-brand-muted uppercase tracking-wider font-medium">
+<th class="py-2.5 px-3 border border-brand-border w-12 text-center">STT</th>
+<th class="py-2.5 px-3 border border-brand-border">Mã Lô</th>
+<th class="py-2.5 px-3 border border-brand-border">Người Mua</th>
+<th class="py-2.5 px-3 border border-brand-border text-center">STATUS</th>
+</tr>
+</thead>
+<tbody class="font-mono">
+<!-- Row 1 -->
+<tr class="bg-brand-dark hover:bg-white/5 transition-colors">
+<td class="py-3 px-3 border border-brand-border text-center text-brand-muted">1</td>
+<td class="py-3 px-3 border border-brand-border">BCH-092-A</td>
+<td class="py-3 px-3 border border-brand-border font-sans">Nguyễn Văn A</td>
+<td class="py-3 px-3 border border-brand-border text-center">
+<span class="status-dot bg-brand-green mr-1"></span>
+<span class="status-dot bg-brand-green"></span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-brand-surface hover:bg-white/5 transition-colors">
+<td class="py-3 px-3 border border-brand-border text-center text-brand-muted">2</td>
+<td class="py-3 px-3 border border-brand-border">BCH-092-B</td>
+<td class="py-3 px-3 border border-brand-border font-sans">Trần Thị B</td>
+<td class="py-3 px-3 border border-brand-border text-center">
+<span class="status-dot bg-brand-green mr-1"></span>
+<span class="status-dot bg-brand-border"></span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="bg-brand-dark hover:bg-white/5 transition-colors">
+<td class="py-3 px-3 border border-brand-border text-center text-brand-muted">3</td>
+<td class="py-3 px-3 border border-brand-border">BCH-093-A</td>
+<td class="py-3 px-3 border border-brand-border font-sans">Lê Văn C</td>
+<td class="py-3 px-3 border border-brand-border text-center">
+<span class="status-dot bg-brand-green mr-1"></span>
+<span class="status-dot bg-brand-green"></span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-brand-surface hover:bg-white/5 transition-colors">
+<td class="py-3 px-3 border border-brand-border text-center text-brand-muted">4</td>
+<td class="py-3 px-3 border border-brand-border">BCH-094-X</td>
+<td class="py-3 px-3 border border-brand-border font-sans">Phạm Thị D</td>
+<td class="py-3 px-3 border border-brand-border text-center">
+<span class="status-dot bg-red-400/80 mr-1"></span>
+<span class="status-dot bg-red-400/30"></span>
+</td>
+</tr>
+<!-- Empty Rows for Grid Effect -->
+<tr class="bg-brand-dark h-12">
+<td class="border border-brand-border"></td>
+<td class="border border-brand-border"></td>
+<td class="border border-brand-border"></td>
+<td class="border border-brand-border"></td>
+</tr>
+</tbody>
+<!-- BEGIN: Grand Total Footer -->
+<tfoot class="sticky bottom-0 bg-brand-surface z-10 border-t-2 border-brand-green/50">
+<tr class="font-bold text-brand-green">
+<td class="py-3 px-4 border border-brand-border uppercase tracking-widest text-xs" colspan="2">Tổng Cộng</td>
+<td class="py-3 px-3 border border-brand-border text-right font-mono" colspan="2">
+            1,240.50 USD
+          </td>
+</tr>
+</tfoot>
+<!-- END: Grand Total Footer -->
+</table>
+</main>
+<!-- END: Spreadsheet Grid Area -->
+<!-- BEGIN: Quick Actions Bar -->
+<div class="bg-brand-dark border-t border-brand-border py-2 px-4 flex justify-between items-center text-[10px] uppercase font-semibold text-brand-muted">
+<button class="flex flex-col items-center gap-1 group">
+<div class="p-1 rounded-full border border-brand-green group-hover:bg-brand-green/20 transition-colors">
+<svg class="w-5 h-5 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<span class="text-brand-green">Add Entries</span>
+</button>
+<button class="flex flex-col items-center gap-1">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="">Search</span>
+</button>
+<button class="flex flex-col items-center gap-1">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="">Select</span>
+</button>
+<button class="flex flex-col items-center gap-1">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="">Delete</span>
+</button>
+</div>
+<!-- END: Quick Actions Bar -->
+<!-- BEGIN: Bottom Tab Navigation -->
+<nav class="bg-brand-surface border-t border-brand-border flex justify-around items-center py-2 pb-6 px-2">
+<button class="flex flex-col items-center gap-1 text-brand-muted hover:text-white">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px]">Home</span>
+</button>
+<button class="flex flex-col items-center gap-1 bg-brand-green/20 p-2 rounded-xl text-brand-green ring-1 ring-brand-green/30 px-6">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"></path></svg>
+<span class="text-[11px] font-bold">Projects</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-brand-muted hover:text-white">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px]">Import/Export</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-brand-muted hover:text-white">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px]">Analytics</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-brand-muted hover:text-white">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px]">Settings</span>
+</button>
+</nav>
+<!-- END: Bottom Tab Navigation -->
+
+
+</body></html>

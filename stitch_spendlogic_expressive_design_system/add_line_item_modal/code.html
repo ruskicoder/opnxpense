@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Add Line Item Modal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'sl-bg-overlay': 'rgba(0, 0, 0, 0.7)',
+            'sl-bg-modal': '#1c1c1c',
+            'sl-bg-input': '#303030',
+            'sl-border': '#3d3d3d',
+            'sl-text-primary': '#f3f4f6',
+            'sl-text-secondary': '#9ca3af',
+            'sl-accent': '#10b981',
+            'sl-accent-hover': '#059669',
+            'sl-accent-light': '#34d399',
+            'sl-btn-bg': '#262626',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          borderRadius: {
+            'sl': '1rem',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-styles">
+    body {
+      background-color: #000;
+      color: #fff;
+    }
+    
+    /* Input placeholder styling */
+    ::placeholder {
+      color: #9ca3af;
+      opacity: 1;
+    }
+
+    /* Hide number input arrows */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex items-end justify-center sm:items-center relative">
+<!-- BEGIN: Modal Overlay -->
+<div aria-hidden="true" class="fixed inset-0 bg-black bg-opacity-70 z-40 transition-opacity"></div>
+<!-- END: Modal Overlay -->
+<!-- BEGIN: Add Line Item Modal -->
+<div aria-labelledby="modal-title" aria-modal="true" class="relative z-50 w-full max-w-md bg-sl-bg-modal rounded-t-sl sm:rounded-sl overflow-hidden flex flex-col max-h-[90vh] shadow-xl ring-1 ring-white/10" role="dialog">
+<!-- Header -->
+<div class="flex items-center justify-between px-6 py-5 border-b border-sl-border/50">
+<div class="flex items-center gap-3">
+<!-- Icon -->
+<div class="w-10 h-10 rounded-full bg-sl-accent/10 flex items-center justify-center text-sl-accent">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<h2 class="text-xl font-semibold text-white" id="modal-title">Add Line Item</h2>
+<p class="text-sm text-sl-text-secondary font-mono mt-0.5">PO #8472-A</p>
+</div>
+</div>
+<!-- Close Button -->
+<button class="text-sl-text-secondary hover:text-white transition-colors focus:outline-none p-2 rounded-full hover:bg-white/5" type="button">
+<span class="sr-only">Close panel</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- Form Content (Scrollable) -->
+<div class="flex-1 overflow-y-auto px-6 py-5 space-y-5"><!-- Item Name -->
+<div>
+<label class="block text-xs font-mono text-sl-text-secondary uppercase tracking-wider mb-2" for="item-name">Item Name</label>
+<input class="block w-full bg-sl-bg-input border border-sl-border rounded-lg shadow-sm py-3 px-4 text-white focus:ring-sl-accent focus:border-sl-accent sm:text-sm font-sans" id="item-name" name="item-name" placeholder="Enter item name" type="text" value="Dây hút chì Luowei">
+</div>
+<!-- Quantity & Count Unit Row -->
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-xs font-mono text-sl-text-secondary uppercase tracking-wider mb-2" for="quantity">Quantity</label>
+<div class="flex items-center rounded-lg border border-sl-border bg-sl-bg-input overflow-hidden shadow-sm">
+<button class="px-4 py-3 text-sl-text-secondary hover:text-white hover:bg-white/5 focus:outline-none transition-colors border-r border-sl-border" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19.5 12h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<input class="block w-full border-none bg-transparent py-3 px-2 text-center text-white focus:ring-0 sm:text-base font-medium" id="quantity" min="1" name="quantity" style="-moz-appearance: textfield;" type="number" value="1">
+<button class="px-4 py-3 text-sl-text-secondary hover:text-white hover:bg-white/5 focus:outline-none transition-colors border-l border-sl-border" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+<div>
+<label class="block text-xs font-mono text-sl-text-secondary uppercase tracking-wider mb-2" for="count-unit">Count Unit</label>
+<input class="block w-full bg-sl-bg-input border border-sl-border rounded-lg shadow-sm py-3 px-4 text-white focus:ring-sl-accent focus:border-sl-accent sm:text-sm font-sans" id="count-unit" name="count-unit" placeholder="e.g., pcs, box" type="text" value="Gói">
+</div>
+</div>
+<!-- Variant -->
+<div>
+<label class="block text-xs font-mono text-sl-text-secondary uppercase tracking-wider mb-2" for="variant">Variant</label>
+<input class="block w-full bg-sl-bg-input border border-sl-border rounded-lg shadow-sm py-3 px-4 text-white focus:ring-sl-accent focus:border-sl-accent sm:text-sm font-sans" id="variant" name="variant" placeholder="Enter variant (optional)" type="text" value="Type 3015">
+</div>
+<!-- Unit Price -->
+<div>
+<label class="block text-xs font-mono text-sl-text-secondary uppercase tracking-wider mb-2" for="unit-price">Unit Price</label>
+<div class="relative rounded-lg shadow-sm">
+<input class="block w-full bg-sl-bg-input border border-sl-border rounded-lg py-3 pl-4 pr-24 text-white focus:ring-sl-accent focus:border-sl-accent sm:text-base font-sans" id="unit-price" name="unit-price" placeholder="0.00" type="text" value="35000">
+<div class="absolute inset-y-0 right-0 flex items-center pr-3">
+<div class="flex items-center gap-1 bg-white/5 px-2 py-1 rounded border border-sl-border/50 cursor-pointer hover:bg-white/10 transition-colors">
+<span class="text-xs font-mono text-sl-accent-light">VND</span>
+<svg class="w-4 h-4 text-sl-accent-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7 15l3 3 3-3m-6-6l3-3 3 3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</div>
+</div>
+</div>
+</div></div>
+<!-- Footer / Subtotal & Actions -->
+<div class="bg-[#18181b] border-t border-sl-border/30 px-6 py-5">
+<!-- Subtotal -->
+<div class="mb-5">
+<p class="text-xs font-mono text-sl-text-secondary uppercase tracking-wider mb-1">Line Subtotal</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-bold font-mono text-sl-accent tracking-tight">35.000</span>
+<span class="text-lg font-mono text-sl-accent-light">VND</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex gap-4">
+<button class="flex-1 bg-transparent border border-sl-border text-white py-3.5 px-4 rounded-xl font-medium hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-sl-bg-modal focus:ring-sl-border transition-colors" type="button">
+          Cancel
+        </button>
+<button class="flex-[1.5] bg-sl-accent hover:bg-sl-accent-hover text-black py-3.5 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-sl-bg-modal focus:ring-sl-accent transition-colors shadow-[0_0_15px_rgba(16,185,129,0.3)]" type="button"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h16M4 12h10M4 18h7m1-7l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"></path></svg> Add to Order</button>
+</div>
+</div>
+</div>
+<!-- END: Add Line Item Modal -->
+
+
+</body></html>

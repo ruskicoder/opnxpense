@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SpendLogic - New Order</title>
+<!-- Tailwind CSS v3 CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'spendlogic-dark': '#121212',
+            'spendlogic-surface': '#1e1e1e',
+            'spendlogic-emerald': '#10b981', // emerald-500
+            'spendlogic-emerald-dark': '#059669', // emerald-600
+            'spendlogic-text-muted': '#9ca3af', // gray-400
+            'spendlogic-border': '#374151', // gray-700
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom styles for specific elements -->
+<style data-purpose="custom-form-styling">
+    /* Remove default appearance for select to ensure custom styling works */
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.75rem center;
+      background-repeat: no-repeat;
+      background-size: 1.5em 1.5em;
+      padding-right: 2.5rem;
+    }
+    
+    /* Ensure the body background matches the screenshot */
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Section heading styling */
+    .section-title {
+      color: #10b981;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- BEGIN: TopAppBar -->
+<header class="sticky top-0 z-10 bg-spendlogic-dark border-b border-spendlogic-border px-4 h-16 flex items-center justify-between">
+<div class="flex items-center">
+<!-- Back Button -->
+<button aria-label="Go back" class="p-2 -ml-2 text-white hover:bg-gray-800 rounded-full transition-colors">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<h1 class="ml-4 text-xl font-semibold">New Order</h1>
+</div>
+</header>
+<!-- END: TopAppBar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-grow p-5 space-y-8 pb-32">
+<!-- BEGIN: GeneralDetailsSection -->
+<section data-purpose="general-details">
+<h2 class="section-title">General Details</h2>
+<div class="space-y-4">
+<!-- Order ID Field -->
+<div>
+<label class="block text-sm font-medium text-spendlogic-text-muted mb-1" for="order-id">Order ID</label>
+<input class="w-full bg-spendlogic-surface border border-spendlogic-border rounded-lg px-4 py-3 text-white focus:ring-spendlogic-emerald focus:border-spendlogic-emerald" id="order-id" name="order-id" readonly="" type="text" value="ORD-2023-8891">
+</div>
+<!-- Supplier Field -->
+<div>
+<label class="block text-sm font-medium text-spendlogic-text-muted mb-1" for="supplier">
+            Supplier <span class="text-red-500">*</span>
+</label>
+<select class="w-full bg-spendlogic-surface border border-spendlogic-border rounded-lg px-4 py-3 text-spendlogic-text-muted focus:ring-spendlogic-emerald focus:border-spendlogic-emerald" id="supplier" name="supplier">
+<option disabled="" selected="" value="">Select a supplier</option>
+<option value="supplier-1">Office Depot</option>
+<option value="supplier-2">Amazon Business</option>
+<option value="supplier-3">Staples</option>
+</select>
+</div>
+</div>
+</section>
+<!-- END: GeneralDetailsSection -->
+<hr class="border-spendlogic-border opacity-50">
+<!-- BEGIN: InitialItemSection -->
+<section data-purpose="initial-item">
+<h2 class="section-title">Initial Item</h2>
+<div class="space-y-4">
+<!-- Item Name Field -->
+<div>
+<label class="block text-sm font-medium text-spendlogic-text-muted mb-1" for="item-name">
+            Item Name <span class="text-red-500">*</span>
+</label>
+<input class="w-full bg-spendlogic-surface border border-spendlogic-border rounded-lg px-4 py-3 text-white placeholder-spendlogic-text-muted/50 focus:ring-spendlogic-emerald focus:border-spendlogic-emerald" id="item-name" name="item-name" placeholder="e.g. Ergonomic Office Chair" type="text">
+</div>
+<!-- Quantity and Price Row -->
+<div class="grid grid-cols-2 gap-4">
+<!-- Quantity -->
+<div>
+<label class="block text-sm font-medium text-spendlogic-text-muted mb-1" for="quantity">Quantity</label>
+<input class="w-full bg-spendlogic-surface border border-spendlogic-border rounded-lg px-4 py-3 text-white focus:ring-spendlogic-emerald focus:border-spendlogic-emerald" id="quantity" min="1" name="quantity" type="number" value="1">
+</div>
+<!-- Unit Price -->
+<div>
+<label class="block text-sm font-medium text-spendlogic-text-muted mb-1" for="unit-price">Unit Price ($)</label>
+<input class="w-full bg-spendlogic-surface border border-spendlogic-border rounded-lg px-4 py-3 text-white placeholder-spendlogic-text-muted/50 focus:ring-spendlogic-emerald focus:border-spendlogic-emerald text-right" id="unit-price" name="unit-price" placeholder="0.00" type="text">
+</div>
+</div>
+<!-- Add Another Item Link -->
+<button class="flex items-center text-spendlogic-emerald font-bold text-xs tracking-widest uppercase mt-4 py-2" type="button">
+<svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+          Add Another Item
+        </button>
+</div>
+</section>
+<!-- END: InitialItemSection -->
+<hr class="border-spendlogic-border opacity-50">
+<!-- BEGIN: PaymentDetailsSection -->
+<section data-purpose="payment-details">
+<h2 class="section-title">Payment Details</h2>
+<div>
+<label class="block text-sm font-medium text-spendlogic-text-muted mb-1" for="payment-status">Payment Status</label>
+<select class="w-full bg-spendlogic-surface border border-spendlogic-border rounded-lg px-4 py-3 text-white focus:ring-spendlogic-emerald focus:border-spendlogic-emerald" id="payment-status" name="payment-status">
+<option value="unpaid">Unpaid (Pending Invoice)</option>
+<option value="paid">Paid</option>
+<option value="partially-paid">Partially Paid</option>
+</select>
+</div>
+</section>
+<!-- END: PaymentDetailsSection -->
+</main>
+<!-- END: MainContent -->
+<!-- BEGIN: ActionFooter -->
+<footer class="fixed bottom-0 left-0 right-0 p-6 flex justify-end bg-transparent pointer-events-none">
+<button class="pointer-events-auto flex items-center justify-center space-x-2 bg-spendlogic-emerald hover:bg-spendlogic-emerald-dark text-spendlogic-dark font-bold px-6 py-3 rounded-xl shadow-lg transition-transform active:scale-95" data-purpose="create-order-button" type="submit">
+<svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+<span>Create Order</span>
+</button>
+</footer>
+<!-- END: ActionFooter -->
+</body></html>

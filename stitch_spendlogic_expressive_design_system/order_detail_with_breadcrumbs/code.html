@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SpendLogic - Order Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#6ffbbe",
+                    "tertiary-fixed": "#ffddb8",
+                    "on-secondary-fixed-variant": "#2c4677",
+                    "on-tertiary-fixed": "#2a1700",
+                    "inverse-surface": "#e5e2e1",
+                    "on-surface": "#e5e2e1",
+                    "on-primary-container": "#005f40",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "surface-bright": "#393939",
+                    "surface-container-highest": "#353535",
+                    "tertiary-fixed-dim": "#ffb95f",
+                    "on-secondary-fixed": "#001a42",
+                    "surface-tint": "#4edea3",
+                    "on-emerald-container": "#00422b",
+                    "surface-container-high": "#2a2a2a",
+                    "primary": "#6ffbbe",
+                    "surface-container": "#201f1f",
+                    "outline-variant": "#3c4a42",
+                    "tertiary": "#ffddb8",
+                    "on-secondary": "#122f5f",
+                    "emerald-container": "#10b981",
+                    "inverse-primary": "#006c4a",
+                    "surface-variant": "#353534",
+                    "surface-dim": "#131313",
+                    "on-primary": "#003824",
+                    "on-surface-variant": "#bbcac0",
+                    "on-error": "#690005",
+                    "on-primary-fixed": "#002114",
+                    "error": "#ffb4ab",
+                    "on-tertiary": "#472a00",
+                    "surface-container-low": "#1c1b1b",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "error-red": "#ffb4ab",
+                    "on-secondary-container": "#9cb5ed",
+                    "background": "#131313",
+                    "surface-container-lowest": "#0e0e0e",
+                    "primary-container": "#4edea3",
+                    "surface": "#131313",
+                    "inverse-on-surface": "#313030",
+                    "warning-amber": "#e29100",
+                    "on-primary-fixed-variant": "#005236",
+                    "primary-fixed-dim": "#4edea3",
+                    "on-tertiary-container": "#754900",
+                    "error-container": "#93000a",
+                    "on-error-container": "#ffdad6",
+                    "secondary-fixed": "#d8e2ff",
+                    "secondary-container": "#2c4677",
+                    "on-background": "#e5e2e1",
+                    "secondary": "#adc6ff",
+                    "outline": "#86948a",
+                    "tertiary-container": "#ffb95f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "container-margin": "24px",
+                    "lg": "24px",
+                    "gutter": "16px",
+                    "xl": "32px",
+                    "sm": "8px",
+                    "md": "16px"
+            },
+            "fontFamily": {
+                    "title-lg": [
+                            "Inter"
+                    ],
+                    "body-md": [
+                            "Inter"
+                    ],
+                    "body-lg": [
+                            "Inter"
+                    ],
+                    "label-sm": [
+                            "JetBrains Mono"
+                    ],
+                    "label-md": [
+                            "JetBrains Mono"
+                    ],
+                    "headline-lg-mobile": [
+                            "Inter"
+                    ],
+                    "headline-lg": [
+                            "Inter"
+                    ],
+                    "display-lg": [
+                            "Inter"
+                    ]
+            },
+            "fontSize": {
+                    "title-lg": [
+                            "22px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "body-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-lg": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-sm": [
+                            "11px",
+                            {
+                                    "lineHeight": "16px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "label-md": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.5px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "28px",
+                            {
+                                    "lineHeight": "36px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "57px",
+                            {
+                                    "lineHeight": "64px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+        }
+        /* Custom scrollbar for modern feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3c4a42;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4edea3;
+        }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="font-body-md text-body-md bg-background antialiased h-screen overflow-hidden flex flex-col md:flex-row" style="background-color: #000000;">
+<!-- Top App Bar (Mobile) / Hidden on Desktop if we had full side nav setup, but keeping context here -->
+<header class="md:hidden fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-background/80 backdrop-blur-md"><button class="text-primary hover:opacity-80 active:scale-95 transition-transform p-2 -ml-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary" onclick="window.location.href='{{DATA:SCREEN:SCREEN_4}}'"><span class="material-symbols-outlined">arrow_back</span></button>
+<div class="flex items-center gap-4">
+<button class="text-primary hover:opacity-80 active:scale-95 transition-transform p-2 -ml-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary tracking-tight">SpendLogic</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order Details</p>
+</div>
+</div>
+<button class="text-primary hover:opacity-80 active:scale-95 transition-transform p-2 -mr-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">search</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full h-full overflow-y-auto pt-20 pb-32 md:pt-8 md:px-container-margin px-gutter relative z-0">
+<div class="max-w-4xl mx-auto space-y-4">
+<!-- Breadcrumbs -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 overflow-x-auto scrollbar-hide whitespace-nowrap pb-1">
+<a class="font-label-sm text-label-sm text-primary hover:underline transition-all" href="{{DATA:SCREEN:SCREEN_62}}">Home</a>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline transition-all" href="{{DATA:SCREEN:SCREEN_57}}">Projects</a>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline transition-all" href="#">EXE201</a>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">ORD-2023-889</span>
+</nav>
+<!-- Compact Order Header -->
+<section class="bg-surface-container rounded-2xl p-4 border border-outline-variant/30 flex flex-col gap-4">
+<div class="flex justify-between items-start gap-4">
+<div class="flex gap-3 items-center">
+<span class="material-symbols-outlined text-primary fill-icon text-2xl" style="font-variation-settings: 'FILL' 1;">receipt</span>
+<div>
+<h2 class="font-title-lg text-title-lg text-on-surface">ORD-2023-889</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Project Alpha Renovation</p>
+</div>
+</div>
+<div class="bg-surface-container-highest rounded-lg px-3 py-2 flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Supplier</span>
+<span class="font-label-md text-label-md text-primary font-bold">TechBuild Inc.</span>
+</div>
+</div>
+<div class="h-px w-full bg-outline-variant/30"></div>
+<div class="flex justify-between items-end gap-4">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Total Value</p>
+<div class="flex items-baseline gap-1 font-label-md">
+<span class="text-on-surface-variant text-xl">₫</span>
+<span class="text-on-surface text-3xl font-bold tracking-tight">45,600,000</span>
+</div>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1 text-right">Status</p>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-container/20 border border-emerald-container/50 text-emerald-container font-label-md cursor-pointer" onclick="window.location.href='{{DATA:SCREEN:SCREEN_51}}'">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            Approved
+                        </div>
+</div>
+</div>
+</section>
+<!-- Line Items List (Ultra-Compact Variant) -->
+<section class="space-y-2"><!-- Compact Card 1 -->
+<div class="bg-surface-container-low rounded-lg p-3 border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-2">
+<label class="flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-4 h-4 rounded border border-primary bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px] text-on-primary-container">check</span>
+</div>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold bg-surface-container px-1.5 py-0.5 rounded">01</span>
+<h3 class="font-body-md font-bold text-on-surface truncate">Steel Beams H-Type 200x200</h3>
+</div>
+<div class="flex items-center gap-3 mb-2 font-label-sm text-on-surface-variant">
+<span class="text-on-surface font-bold text-sm">45</span>
+<span class="">pcs</span>
+<span class="bg-outline-variant/30 px-2 py-0.5 rounded text-[10px] uppercase ml-auto">Structural</span>
+</div>
+<div class="flex justify-between items-center font-label-sm border-t border-outline-variant/20 pt-2">
+<div class="flex gap-1">
+<span class="text-on-surface-variant uppercase">price:</span>
+<span class="text-on-surface">500,000 ₫</span>
+</div>
+<div class="flex gap-1">
+<span class="text-on-surface-variant uppercase">total:</span>
+<span class="text-primary font-bold">22,500,000 ₫</span>
+</div>
+</div>
+</div>
+<!-- Compact Card 2 -->
+<div class="bg-surface-container-low rounded-lg p-3 border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-2">
+<label class="flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-4 h-4 rounded border border-primary bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px] text-on-primary-container">check</span>
+</div>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold bg-surface-container px-1.5 py-0.5 rounded">02</span>
+<h3 class="font-body-md font-bold text-on-surface truncate">Concrete Mix Premium</h3>
+</div>
+<div class="flex items-center gap-3 mb-2 font-label-sm text-on-surface-variant">
+<span class="text-on-surface font-bold text-sm">120</span>
+<span class="">bags</span>
+<span class="bg-outline-variant/30 px-2 py-0.5 rounded text-[10px] uppercase ml-auto">Bulk</span>
+</div>
+<div class="flex justify-between items-center font-label-sm border-t border-outline-variant/20 pt-2">
+<div class="flex gap-1">
+<span class="text-on-surface-variant uppercase">price:</span>
+<span class="text-on-surface">100,000 ₫</span>
+</div>
+<div class="flex gap-1">
+<span class="text-on-surface-variant uppercase">total:</span>
+<span class="text-primary font-bold">12,000,000 ₫</span>
+</div>
+</div>
+</div>
+<!-- Compact Card 3 -->
+<div class="bg-surface-container-low rounded-lg p-3 border border-outline-variant/30">
+<div class="flex items-center gap-2 mb-2">
+<label class="flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-4 h-4 rounded border border-outline-variant flex items-center justify-center peer-checked:bg-primary peer-checked:border-primary">
+<span class="material-symbols-outlined text-[12px] text-on-primary-container opacity-0 peer-checked:opacity-100">check</span>
+</div>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold bg-surface-container px-1.5 py-0.5 rounded">03</span>
+<h3 class="font-body-md font-bold text-on-surface truncate opacity-80">Copper Wiring Roll (100m)</h3>
+</div>
+<div class="flex items-center gap-3 mb-2 font-label-sm text-on-surface-variant opacity-80">
+<span class="text-on-surface font-bold text-sm">15</span>
+<span class="">rolls</span>
+<span class="bg-outline-variant/30 px-2 py-0.5 rounded text-[10px] uppercase ml-auto">Electrical</span>
+</div>
+<div class="flex justify-between items-center font-label-sm border-t border-outline-variant/20 pt-2 opacity-80">
+<div class="flex gap-1">
+<span class="text-on-surface-variant uppercase">price:</span>
+<span class="text-on-surface">200,000 ₫</span>
+</div>
+<div class="flex gap-1">
+<span class="text-on-surface-variant uppercase">total:</span>
+<span class="text-on-surface font-bold">3,000,000 ₫</span>
+</div>
+</div>
+</div></section>
+</div>
+</main>
+<!-- Contextual Action Panel (Floats above bottom nav) -->
+<div class="fixed bottom-[96px] left-0 w-full px-gutter z-40 md:bottom-6 md:w-auto md:left-1/2 md:-translate-x-1/2 md:max-w-[500px]">
+<div class="bg-surface-container-highest/95 backdrop-blur-md rounded-2xl p-4 shadow-2xl border border-outline-variant/50">
+<div class="flex justify-between items-center mb-4 px-2">
+<button class="font-label-md text-label-md text-primary font-bold hover:opacity-80 transition-opacity focus:outline-none uppercase">Select All</button>
+<div class="bg-surface-container px-3 py-1 rounded-full border border-outline-variant/30">
+<span class="font-label-md text-label-md text-on-surface-variant">2 Selected</span>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-primary py-3 px-4 rounded-xl font-label-md text-label-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                    Add
+                </button>
+<button class="flex-1 flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 text-on-surface py-3 px-4 rounded-xl font-label-md text-label-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+                    Modify
+                </button>
+<button class="flex-1 flex items-center justify-center gap-2 bg-error-container/20 hover:bg-error-container/30 border border-error-red/30 text-error-red py-3 px-4 rounded-xl font-label-md text-label-md transition-colors focus:outline-none focus:ring-2 focus:ring-error-red">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+                    Delete
+                </button>
+</div>
+</div>
+</div>
+<!-- BottomNavBar (Mobile Layout mapped from JSON) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-[88px] pb-safe bg-surface-container/90 backdrop-blur-md border-t border-outline-variant/30 shadow-none">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-95 duration-200 w-16 h-16 rounded-2xl" href="{{DATA:SCREEN:SCREEN_62}}">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-emerald-container text-on-emerald-container rounded-xl px-4 py-1 hover:bg-surface-container-high transition-colors active:scale-95 duration-200" href="{{DATA:SCREEN:SCREEN_57}}">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">folder</span>
+<span class="font-label-sm text-label-sm font-bold">Projects</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-95 duration-200 w-16 h-16 rounded-2xl" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">swap_horiz</span>
+<span class="font-label-sm text-label-sm">Import/Export</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-95 duration-200 w-16 h-16 rounded-2xl" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">bar_chart</span>
+<span class="font-label-sm text-label-sm">Analytics</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-95 duration-200 w-16 h-16 rounded-2xl" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">settings</span>
+<span class="font-label-sm text-label-sm">Settings</span>
+</a>
+</nav>
+</body></html>

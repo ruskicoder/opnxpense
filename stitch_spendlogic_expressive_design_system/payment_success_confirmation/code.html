@@ -1,0 +1,105 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Payment Success Confirmation</title>
+<!-- Tailwind CSS v3 CDN with plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#4edea3',
+              dark: '#1db978',
+            },
+            surface: {
+              DEFAULT: '#131313',
+              dim: '#131313',
+              bright: '#393939',
+              lowest: '#0e0e0e',
+              low: '#1c1b1b',
+              container: '#1c1b1b',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            'm3-lg': '24px',
+            'm3-sm': '8px',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="layout-refinements">
+    body {
+      background-color: #0e0e0e; /* surface-container-lowest equivalent */
+      color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+    .modal-container {
+      max-width: 400px;
+      margin: auto;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+<!-- BEGIN: SuccessConfirmationCard -->
+<main class="w-full max-w-md bg-surface-container rounded-m3-lg border border-white/5 p-8 flex flex-col items-center text-center shadow-2xl" data-purpose="payment-confirmation-container" id="success-card">
+<!-- BEGIN: SuccessIcon -->
+<div class="mb-8" data-purpose="status-icon-wrapper">
+<div class="w-24 h-24 bg-brand rounded-full flex items-center justify-center shadow-[0_0_40px_rgba(78,222,163,0.2)]">
+<!-- SVG Checkmark -->
+<svg class="h-12 w-12 text-surface" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+<!-- END: SuccessIcon -->
+<!-- BEGIN: HeaderText -->
+<header class="space-y-3 mb-10">
+<h1 class="text-3xl font-bold text-brand leading-tight tracking-tight">
+        Payment Logged Successfully
+      </h1>
+<p class="text-gray-400 text-lg">
+        Added <span class="text-white font-semibold">+$1,500.00</span> to history.<br>
+<span class="text-sm opacity-80">Remaining balance updated.</span>
+</p>
+</header>
+<!-- END: HeaderText -->
+<!-- BEGIN: TransactionDetails -->
+<section class="w-full bg-surface-bright/20 border border-white/10 rounded-2xl p-5 mb-10 flex justify-between items-center" data-purpose="transaction-details-card">
+<div class="text-left">
+<p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Transaction ID</p>
+<p class="text-sm font-mono text-gray-200">#TXN-8849-SL</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Status</p>
+<div class="flex items-center justify-end gap-1.5 text-brand">
+<!-- Small lightning bolt icon for "Cleared" -->
+<svg class="h-3 w-3 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+</svg>
+<span class="text-xs font-black uppercase tracking-tighter">Cleared</span>
+</div>
+</div>
+</section>
+<!-- END: TransactionDetails -->
+<!-- BEGIN: ActionButton -->
+<footer class="w-full">
+<button class="w-full py-4 px-6 bg-brand hover:bg-brand-dark text-surface font-bold text-lg rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95" onclick="window.history.back()" type="button">
+<span>Done</span>
+<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</footer>
+<!-- END: ActionButton -->
+</main>
+<!-- END: SuccessConfirmationCard -->
+</body></html>

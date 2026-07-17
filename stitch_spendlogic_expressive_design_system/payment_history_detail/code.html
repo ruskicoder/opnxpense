@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transaction Detail - SpendLogic</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="custom-typography">
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+<style data-purpose="custom-colors">
+    /* Custom background and border colors to match the dark UI */
+    .bg-app-dark { background-color: #0d0d0d; }
+    .bg-card-dark { background-color: #1a1a1a; }
+    .border-card { border-color: #2a2a2a; }
+    .text-success-green { color: #4ade80; }
+    .bg-success-dim { background-color: rgba(74, 222, 128, 0.1); }
+    .border-success-dim { border-color: rgba(74, 222, 128, 0.3); }
+    .text-muted-gray { color: #a1a1aa; }
+  </style>
+</head>
+<body class="bg-app-dark text-white min-h-screen flex flex-col">
+<!-- BEGIN: Navigation Header -->
+<header class="flex items-center justify-between px-6 py-4 sticky top-0 bg-app-dark z-10 border-b border-white/5">
+<div class="flex items-center gap-4">
+<button aria-label="Go back" class="p-2 -ml-2 text-success-green">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<span class="text-xl font-bold text-success-green">SpendLogic</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center border border-zinc-700">
+<svg class="h-6 w-6 text-zinc-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</header>
+<!-- END: Navigation Header -->
+<main class="flex-grow px-6 py-8 overflow-y-auto pb-32">
+<!-- BEGIN: Page Title & Status -->
+<div class="mb-8" data-purpose="transaction-header">
+<p class="text-xs uppercase tracking-widest text-muted-gray mb-2 font-semibold">Payment History Detail</p>
+<h1 class="text-3xl font-bold mb-4">Transaction: TXN-9824-B</h1>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium text-success-green bg-success-dim border border-success-dim">
+<span class="w-2 h-2 rounded-full bg-success-green mr-2"></span>
+        Settled
+      </span>
+</div>
+<!-- END: Page Title & Status -->
+<!-- BEGIN: Payment Information Card -->
+<section class="bg-card-dark rounded-2xl p-6 border border-card mb-6" data-purpose="payment-info-card">
+<div class="flex items-center gap-3 mb-8 border-b border-zinc-800 pb-4">
+<svg class="h-6 w-6 text-success-green" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h2 class="text-xl font-semibold">Payment Information</h2>
+</div>
+<div class="space-y-6">
+<div>
+<label class="text-xs uppercase tracking-wider text-muted-gray block mb-1">Amount</label>
+<p class="text-4xl font-bold text-success-green">$42,500.00</p>
+</div>
+<div>
+<label class="text-xs uppercase tracking-wider text-muted-gray block mb-1">Date &amp; Time</label>
+<p class="text-lg text-white">Oct 24, 2023 - 14:32:05 EST</p>
+</div>
+<div>
+<label class="text-xs uppercase tracking-wider text-muted-gray block mb-1">Payment Method</label>
+<div class="flex items-center gap-2">
+<svg class="h-5 w-5 text-muted-gray" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<p class="text-lg text-white">Wire Transfer (Ending in 4021)</p>
+</div>
+</div>
+<div>
+<label class="text-xs uppercase tracking-wider text-muted-gray block mb-1">Vendor / Beneficiary</label>
+<p class="text-lg text-white">Acme Supply Co.</p>
+</div>
+<div>
+<label class="text-xs uppercase tracking-wider text-muted-gray block mb-1">Notes</label>
+<div class="bg-zinc-900/50 rounded-xl p-4 mt-2 border border-zinc-800">
+<p class="text-zinc-400 text-sm leading-relaxed">
+              Q3 Bulk Order installment 2 of 3. Invoice #INV-2023-881 attached for reference. Cleared via standard routing.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Payment Information Card -->
+<!-- BEGIN: Proof of Payment Card -->
+<section class="bg-card-dark rounded-2xl p-6 border border-card" data-purpose="proof-of-payment-card">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-3">
+<svg class="h-6 w-6 text-success-green" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h2 class="text-xl font-semibold">Proof of Payment</h2>
+</div>
+<button aria-label="Download all attachments" class="p-2 text-success-green">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Attachment List -->
+<div class="space-y-3 mb-6" data-purpose="attachment-list">
+<!-- PDF Attachment -->
+<div class="flex items-center justify-between p-4 bg-zinc-900 rounded-xl border border-zinc-800">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-zinc-800 rounded flex items-center justify-center">
+<svg class="h-6 w-6 text-zinc-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<p class="text-sm font-medium">Wire_Receipt_1024.pdf</p>
+<p class="text-xs text-muted-gray">2.4 MB • PDF Document</p>
+</div>
+</div>
+<button aria-label="Delete PDF" class="text-zinc-500 hover:text-red-500">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Image Attachment -->
+<div class="flex items-center justify-between p-4 bg-zinc-900 rounded-xl border border-zinc-800">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-zinc-800 rounded flex items-center justify-center">
+<svg class="h-6 w-6 text-zinc-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<p class="text-sm font-medium">Payment_Confirmation.jpg</p>
+<p class="text-xs text-muted-gray">1.1 MB • Photo</p>
+</div>
+</div>
+<button aria-label="Delete Photo" class="text-zinc-500 hover:text-red-500">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- Add Actions -->
+<div class="grid grid-cols-2 gap-3" data-purpose="attachment-actions">
+<button class="flex items-center justify-center gap-2 py-3 border border-zinc-700 rounded-xl text-sm font-medium text-white bg-zinc-800/30 hover:bg-zinc-800 transition-colors">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M10.172 13.828a4 4 0 015.656 0l4-4a4 4 0 115.656 5.656l-1.102 1.101" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Add Link
+        </button>
+<button class="flex items-center justify-center gap-2 py-3 border border-zinc-700 rounded-xl text-sm font-medium text-white bg-zinc-800/30 hover:bg-zinc-800 transition-colors">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Add Photo
+        </button>
+</div>
+</section>
+<!-- END: Proof of Payment Card -->
+</main>
+<!-- BEGIN: Bottom Action Panel -->
+<footer class="fixed bottom-0 left-0 right-0 p-6 bg-app-dark/80 backdrop-blur-lg border-t border-white/5" data-purpose="footer-actions">
+<div class="flex gap-4">
+<button class="flex-1 flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 py-4 px-6 rounded-xl font-semibold transition-all border border-zinc-700">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+        Modify
+      </button>
+<button class="flex-1 flex items-center justify-center gap-2 bg-red-900/40 text-red-500 hover:bg-red-800 hover:text-white py-4 px-6 rounded-xl font-semibold transition-all border border-red-900/50">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+        Delete
+      </button>
+</div>
+</footer>
+<!-- END: Bottom Action Panel -->
+</body></html>

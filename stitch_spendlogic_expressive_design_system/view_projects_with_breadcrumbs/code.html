@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>All Projects - SpendLogic Expressive</title>
+<!-- Tailwind CSS CDN with forms and container-queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#131313',
+            'surface-dim': '#131313',
+            'surface-bright': '#393939',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'primary-emerald': '#4edea3',
+            'status-active': '#4edea3',
+            'status-planning': '#f59e0b',
+            'status-completed': '#3b82f6',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            'custom': '8px',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-layout">
+    body {
+      background-color: #131313;
+      color: #ffffff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for mobile feel */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    .safe-area-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .active-tab-indicator {
+      border-bottom: 3px solid #4edea3;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+<!-- BEGIN: Main Header -->
+<header class="sticky top-0 z-30 bg-surface border-b border-white/5 px-4 pt-4 pb-2" data-purpose="top-navigation">
+<div class="flex items-center justify-between mb-2">
+<button aria-label="Back" class="p-2 -ml-2" onclick="window.location.href='{{DATA:SCREEN:SCREEN_62}}'"><svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<h1 class="text-xl font-bold text-primary-emerald">All Projects</h1>
+<button aria-label="Search" class="p-2 -mr-2">
+<svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- BEGIN: Breadcrumbs -->
+<nav aria-label="Breadcrumb" class="flex items-center text-xs text-gray-400 mb-4">
+<ol class="inline-flex items-center space-x-1 md:space-x-2">
+<li class="inline-flex items-center">
+<a class="inline-flex items-center hover:text-white transition-colors" href="{{DATA:SCREEN:SCREEN_62}}">
+        Home
+      </a>
+</li>
+<li>
+<div class="flex items-center">
+<span class="mx-2 text-gray-600">/</span>
+<span aria-current="page" class="text-white font-medium">Projects</span>
+</div>
+</li>
+</ol>
+</nav>
+<!-- END: Breadcrumbs -->
+<!-- BEGIN: Tabs -->
+<nav class="flex items-center justify-between text-sm font-medium text-gray-400 overflow-x-auto no-scrollbar" data-purpose="filter-tabs">
+<div class="flex-1 text-center py-2 active-tab-indicator text-primary-emerald">All</div>
+<div class="flex-1 text-center py-2">Active</div>
+<div class="flex-1 text-center py-2">Planning</div>
+<div class="flex-1 text-center py-2">Completed</div>
+</nav>
+<!-- END: Tabs -->
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: Main Content Area -->
+<main class="px-4 py-4 space-y-4 pb-48" data-purpose="project-list">
+<!-- BEGIN: Project Card 1 (Active) -->
+<article class="bg-surface-container-low border border-white/10 rounded-custom p-5 relative" data-purpose="project-card" onclick="window.location.href='{{DATA:SCREEN:SCREEN_4}}'">
+<div class="flex justify-between items-start">
+<div class="flex gap-4">
+<!-- Folder Icon Container -->
+<div class="w-12 h-12 bg-white/5 rounded-custom flex items-center justify-center">
+<svg class="h-6 w-6 text-primary-emerald" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<span class="text-[10px] tracking-widest text-gray-500 uppercase font-bold">Project ID</span>
+<h2 class="text-2xl font-bold leading-tight">#PRJ-2024-001</h2>
+</div>
+</div>
+<div class="flex gap-3">
+<button aria-label="Edit"><svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button aria-label="Delete"><svg class="h-5 w-5 text-red-500/80" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+</div>
+</div>
+<div class="mt-4 flex flex-col items-end">
+<div class="text-2xl font-bold text-primary-emerald">$50,000,000.00</div>
+<div class="text-xs text-gray-400 text-right mt-1">Strategic Hardware Acquisition</div>
+</div>
+<!-- Status Badge -->
+<div class="mt-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-status-active/10 text-status-active text-xs font-bold border border-status-active/20">
+<span class="w-2 h-2 rounded-full bg-status-active animate-pulse"></span>
+          Active
+        </span>
+</div>
+<!-- Budget Progress -->
+<div class="mt-6 pt-6 border-t border-white/5">
+<div class="flex justify-between items-end mb-2">
+<div>
+<div class="text-xs text-gray-500 font-medium">Budget Used</div>
+<div class="text-lg font-bold"><span class="text-white">$8.6M</span> <span class="text-gray-500 font-normal">/ $50M</span></div>
+</div>
+</div>
+<div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+<div class="bg-primary-emerald h-full" style="width: 17.2%;"></div>
+</div>
+</div>
+</article>
+<!-- END: Project Card 1 -->
+<!-- BEGIN: Project Card 2 (Planning) -->
+<article class="bg-surface-container-low border border-white/10 rounded-custom p-5 relative" data-purpose="project-card" onclick="window.location.href='{{DATA:SCREEN:SCREEN_4}}'">
+<div class="flex justify-between items-start">
+<div class="flex gap-4">
+<div class="w-12 h-12 bg-white/5 rounded-custom flex items-center justify-center">
+<svg class="h-6 w-6 text-primary-emerald" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<span class="text-[10px] tracking-widest text-gray-500 uppercase font-bold">Project ID</span>
+<h2 class="text-2xl font-bold leading-tight">#PRJ-2024-042</h2>
+</div>
+</div>
+<div class="flex gap-3">
+<button aria-label="Edit"><svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button aria-label="Delete"><svg class="h-5 w-5 text-red-500/80" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+</div>
+</div>
+<div class="mt-4 flex flex-col items-end">
+<div class="text-2xl font-bold text-primary-emerald">$2,500,000.00</div>
+<div class="text-xs text-gray-400 text-right mt-1">Q3 Marketing Global Campaign</div>
+</div>
+<div class="mt-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-status-planning/10 text-status-planning text-xs font-bold border border-status-planning/20">
+<svg class="h-3 w-3" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Planning
+        </span>
+</div>
+<div class="mt-6 pt-6 border-t border-white/5">
+<div class="flex justify-between items-end mb-2">
+<div>
+<div class="text-xs text-gray-500 font-medium">Budget Used</div>
+<div class="text-lg font-bold"><span class="text-white">$1.2M</span> <span class="text-gray-500 font-normal">/ $2.5M</span></div>
+</div>
+</div>
+<div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+<div class="bg-status-planning h-full" style="width: 48%;"></div>
+</div>
+</div>
+</article>
+<!-- END: Project Card 2 -->
+</main>
+<!-- END: Main Content Area -->
+<!-- BEGIN: Bottom Interaction Bar -->
+<div class="fixed bottom-20 left-0 right-0 px-4 z-40" data-purpose="selection-and-actions">
+<div class="bg-surface-container-highest/95 backdrop-blur-md border border-white/10 rounded-xl p-4 shadow-2xl">
+<div class="flex items-center justify-between mb-3 px-1"><div class="flex items-center gap-3"><input class="w-5 h-5 rounded border-gray-600 bg-surface-bright text-primary-emerald focus:ring-0" id="selectAll" type="checkbox"/><label class="text-xs font-bold text-primary-emerald tracking-widest uppercase" for="selectAll">Select All</label></div><div class="bg-white/10 px-3 py-1 rounded-full text-[10px] font-bold text-gray-300">0 Selected</div></div>
+<div class="flex gap-2"><button class="flex-1 flex flex-col items-center justify-center gap-1 bg-surface-bright/50 text-primary-emerald py-3 rounded-custom text-xs font-bold active:bg-primary-emerald/10 transition-colors"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Add</button><button class="flex-1 flex flex-col items-center justify-center gap-1 bg-surface-bright/50 text-white py-3 rounded-custom text-xs font-bold active:bg-white/10 transition-colors"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Modify</button><button class="flex-1 flex flex-col items-center justify-center gap-1 bg-red-600/20 text-red-500 py-3 rounded-custom text-xs font-bold transition-colors active:bg-red-600/40"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Delete</button></div>
+</div>
+</div>
+<!-- END: Bottom Interaction Bar -->
+<!-- BEGIN: Bottom Tab Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-surface border-t border-white/5 px-6 pt-3 safe-area-bottom z-50" data-purpose="main-tab-nav">
+<div class="flex items-center justify-between">
+<div class="flex flex-col items-center gap-1 opacity-50" onclick="window.location.href='{{DATA:SCREEN:SCREEN_62}}'">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px]">Home</span>
+</div>
+<div class="flex flex-col items-center gap-1">
+<div class="bg-primary-emerald px-6 py-2 rounded-2xl text-surface">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="text-[10px] text-primary-emerald font-bold">Projects</span>
+</div>
+<div class="flex flex-col items-center gap-1 opacity-50">
+<div class="p-1 border-2 border-white rounded-full">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+</div>
+<span class="text-[10px]">Add</span>
+</div>
+<div class="flex flex-col items-center gap-1 opacity-50" onclick="window.location.href='{{DATA:SCREEN:SCREEN_55}}'">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px]">Analytics</span>
+</div>
+<div class="flex flex-col items-center gap-1 opacity-50" onclick="window.location.href='{{DATA:SCREEN:SCREEN_35}}'">
+<svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-[10px]">Settings</span>
+</div>
+</div>
+<div class="h-2"></div>
+</nav>
+<!-- END: Bottom Tab Navigation -->
+</body></html>

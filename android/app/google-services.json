@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "189371497467",
+    "project_id": "smartcart-c4fdf",
+    "storage_bucket": "smartcart-c4fdf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189371497467:android:8796e9a160973160d4e95e",
+        "android_client_info": {
+          "package_name": "com.example.smartcart"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCmMNNXhP6FHWD61PCoXsRsb9Ztm2u_qM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

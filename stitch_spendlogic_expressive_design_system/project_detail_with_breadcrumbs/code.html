@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en" style=""><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SpendLogic Project Details</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Font Setup -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#4edea3',
+            surface: '#131313',
+            'surface-dim': '#131313',
+            'surface-bright': '#393939',
+            'surface-container-lowest': '#0e0e0e',
+            'surface-container-low': '#1c1b1b',
+            'surface-card': '#1a1d1c', // Custom card background matching reference
+            'on-surface-variant': '#bbcac0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          borderRadius: {
+            'custom': '8px',
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styles -->
+<style data-purpose="custom-layout">
+    body {
+      background-color: #0e0e0e;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head>
+<body class="pb-32">
+<!-- BEGIN: NavigationBar -->
+<nav class="sticky top-0 z-50 bg-surface px-4 py-4 border-b border-white/5 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<button aria-label="Go back" class="p-2 -ml-2 text-white/80 hover:text-white" onclick="window.location.href='{{DATA:SCREEN:SCREEN_57}}'">
+<svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m15 18-6-6 6-6"></path></svg>
+</button>
+<h1 class="text-xl font-bold text-brand">SpendLogic</h1>
+</div>
+<button aria-label="Search" class="p-2 text-white/80">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+</button>
+</nav>
+<!-- END: NavigationBar -->
+<main class="px-4 py-6 space-y-6">
+<!-- BEGIN: Breadcrumbs -->
+<nav aria-label="Breadcrumb" class="mb-2">
+<ol class="flex items-center space-x-2 text-[11px] font-mono font-medium text-on-surface-variant">
+<li><a class="hover:text-white transition-colors" href="{{DATA:SCREEN:SCREEN_62}}">Home</a></li>
+<li><span class="opacity-50">/</span></li>
+<li><a class="hover:text-white transition-colors" href="{{DATA:SCREEN:SCREEN_57}}">Projects</a></li>
+<li><span class="opacity-50">/</span></li>
+<li aria-current="page" class="text-white">Project EXE201</li>
+</ol>
+</nav>
+<!-- END: Breadcrumbs -->
+<!-- BEGIN: ProjectHeaderCard -->
+<section class="bg-surface-card border border-white/10 rounded-xl p-6" data-purpose="project-summary">
+<div class="mb-6">
+<h2 class="text-2xl font-bold mb-1">Project EXE201</h2>
+<p class="text-white/60 text-sm">Strategic Hardware Acquisition Initiative</p>
+</div>
+<div class="flex gap-3 mb-3">
+<button class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-white/20 text-sm font-medium hover:bg-white/5 transition-colors">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+          Edit Project
+        </button>
+<button class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-brand text-black text-sm font-bold hover:bg-opacity-90 transition-opacity">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+          Export
+        </button>
+</div><button class="w-full flex items-center justify-center gap-2 py-2.5 px-4 mb-8 rounded-lg bg-surface-container-high border border-white/10 text-white text-sm font-medium hover:bg-white/10 transition-colors" onclick="window.location.href='{{DATA:SCREEN:SCREEN_58}}'">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+  View Transactions
+</button>
+<div class="space-y-3">
+<div class="flex justify-between items-end">
+<div>
+<p class="text-[10px] font-bold tracking-widest text-white/50 uppercase mb-1">Budget Utilization</p>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-bold text-brand">$8.6M</span>
+<span class="text-white/40 text-sm">/ $50M</span>
+</div>
+</div>
+<p class="text-xs text-white/60 font-medium">17% Used</p>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+<div class="bg-brand h-full rounded-full" style="width: 17%"></div>
+</div>
+</div>
+</section>
+<!-- END: ProjectHeaderCard -->
+<!-- BEGIN: OrderRegisterSection -->
+<section data-purpose="order-register">
+<h3 class="text-xl font-bold mb-4">Order Register</h3>
+<!-- Filter Chips -->
+<div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2 mb-4">
+<button class="px-5 py-2 rounded-full border border-brand/40 text-brand bg-brand/10 text-sm font-medium whitespace-nowrap">All</button>
+<button class="px-5 py-2 rounded-full border border-white/20 text-white/60 text-sm font-medium whitespace-nowrap">Completed</button>
+<button class="px-5 py-2 rounded-full border border-white/20 text-white/60 text-sm font-medium whitespace-nowrap">Processing</button>
+<button class="px-5 py-2 rounded-full border border-white/20 text-white/60 text-sm font-medium whitespace-nowrap">Failed</button>
+</div>
+<!-- Order Cards List -->
+<div class="space-y-4">
+<!-- Order Card 1 -->
+<div class="bg-surface-card border border-white/10 rounded-xl p-4 cursor-pointer" onclick="window.location.href='{{DATA:SCREEN:SCREEN_61}}'">
+<div class="flex justify-between items-start mb-4">
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-brand">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M4 22V4c0-.5.2-1 .6-1.4C5 2.2 5.5 2 6 2h12c.5 0 1 .2 1.4.6.4.4.6.9.6 1.4v18l-4-2-4 2-4-2-4 2Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+</div>
+<div>
+<p class="text-[10px] font-bold text-white/40 tracking-widest uppercase">Order ID</p>
+<h4 class="text-lg font-bold">PCB01</h4>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xl font-bold text-brand">$1,250,000</p>
+<p class="text-[10px] text-white/40">Shopee Corp</p>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand/10 border border-brand/20 text-[10px] font-bold text-brand uppercase">
+<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg>
+              Payment Settled
+            </span>
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-400/10 border border-orange-400/30 text-[10px] font-bold text-orange-400 uppercase">
+<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M5 18H3c-1.1 0-2-.9-2-2V7c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v2"></path><path d="M13 9h4l3 3v4h-7V9z"></path><circle cx="6" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+              In Transit
+            </span>
+</div>
+<div class="pt-4 border-t border-white/5 flex justify-between items-center">
+<p class="text-xs text-white/40">Oct 24, 2023</p>
+<div class="flex gap-4 text-white/60">
+<button><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg></button>
+<button><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg></button>
+<button><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</div>
+</div>
+</div>
+<!-- Order Card 2 -->
+<div class="bg-surface-card border border-white/10 rounded-xl p-4 cursor-pointer" onclick="window.location.href='{{DATA:SCREEN:SCREEN_61}}'">
+<div class="flex justify-between items-start mb-4">
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-brand">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M4 22V4c0-.5.2-1 .6-1.4C5 2.2 5.5 2 6 2h12c.5 0 1 .2 1.4.6.4.4.6.9.6 1.4v18l-4-2-4 2-4-2-4 2Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+</div>
+<div>
+<p class="text-[10px] font-bold text-white/40 tracking-widest uppercase">Order ID</p>
+<h4 class="text-lg font-bold">SRV88</h4>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xl font-bold text-brand">$450,200</p>
+<p class="text-[10px] text-white/40">AWS Infrastructure</p>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand/10 border border-brand/20 text-[10px] font-bold text-brand uppercase">
+<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg>
+              Payment Settled
+            </span>
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand/10 border border-brand/20 text-[10px] font-bold text-brand uppercase">
+<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="12" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg>
+              Delivered
+            </span>
+</div>
+<div class="pt-4 border-t border-white/5 flex justify-between items-center">
+<p class="text-xs text-white/40">Oct 21, 2023</p>
+<div class="flex gap-4 text-white/60">
+<button><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg></button>
+<button><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg></button>
+<button><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></button>
+</div>
+</div>
+</div>
+<!-- Order Card 3 (Failure Case) -->
+<div class="bg-surface-card border border-white/10 rounded-xl p-4 cursor-pointer" onclick="window.location.href='{{DATA:SCREEN:SCREEN_61}}'">
+<div class="flex justify-between items-start mb-4">
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-red-400">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M4 22V4c0-.5.2-1 .6-1.4C5 2.2 5.5 2 6 2h12c.5 0 1 .2 1.4.6.4.4.6.9.6 1.4v18l-4-2-4 2-4-2-4 2Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+</div>
+<div>
+<p class="text-[10px] font-bold text-white/40 tracking-widest uppercase">Order ID</p>
+<h4 class="text-lg font-bold">LGN42</h4>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xl font-bold text-white">$89,000</p>
+<p class="text-[10px] text-white/40">Global Logistics Partners</p>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-400/10 border border-red-400/30 text-[10px] font-bold text-red-400 uppercase">
+<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="12" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+              Payment Failed
+            </span>
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-white/40 uppercase">
+<svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="12" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><circle cx="12" cy="12" fill="currentColor" r="1"></circle></svg>
+              Pending Dispatch
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- END: OrderRegisterSection -->
+</main>
+<!-- BEGIN: BottomSelectionBar -->
+<div class="fixed bottom-16 left-0 right-0 z-40 px-4">
+<div class="bg-surface-container-low border border-white/10 rounded-xl p-3 shadow-2xl">
+<div class="flex items-center justify-between mb-4 px-1">
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-4 h-4 rounded border-white/20 bg-transparent text-brand focus:ring-brand focus:ring-offset-0" type="checkbox"/>
+<span class="text-[10px] font-bold tracking-widest text-brand uppercase">Select All</span>
+</label>
+<div class="bg-white/5 px-2 py-1 rounded text-[10px] font-bold text-white/60">
+          0 Selected
+        </div>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<button class="flex items-center justify-center gap-1.5 py-2.5 bg-white/5 border border-white/10 rounded-lg text-brand text-sm font-bold">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+          Add
+        </button>
+<button class="flex items-center justify-center gap-1.5 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white text-sm font-bold">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+          Modify
+        </button>
+<button class="flex items-center justify-center gap-1.5 py-2.5 bg-red-900 border border-red-800 rounded-lg text-white text-sm font-bold">
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+          Delete
+        </button>
+</div>
+</div>
+</div>
+<!-- END: BottomSelectionBar -->
+<!-- BEGIN: TabBar -->
+<footer class="fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-white/5 px-2 py-2 flex justify-around items-center">
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-white/40" onclick="window.location.href='{{DATA:SCREEN:SCREEN_62}}'">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+<span class="text-[10px] font-medium">Home</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-2 px-6 bg-brand rounded-xl text-black" onclick="window.location.href='{{DATA:SCREEN:SCREEN_57}}'">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path></svg>
+<span class="text-[10px] font-bold">Projects</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-white/40">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="16"></line><line x1="8" x2="16" y1="12" y2="12"></line></svg>
+<span class="text-[10px] font-medium">Add</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-white/40">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><line x1="18" x2="18" y1="20" y2="10"></line><line x1="12" x2="12" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="14"></line></svg>
+<span class="text-[10px] font-medium">Analytics</span>
+</button>
+<button class="flex flex-col items-center gap-1 py-1 px-3 text-white/40">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+<span class="text-[10px] font-medium">Settings</span>
+</button>
+</footer>
+<!-- END: TabBar -->
+</body></html>
