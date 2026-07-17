@@ -7,6 +7,7 @@ import '../../../screens/orders/edit_item_screen.dart';
 import '../modals/create_item_group_bottom_sheet.dart';
 import '../../../../utils/app_format.dart';
 import '../../banners/snackbar_banner.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderItemsList extends StatefulWidget {
   final List<OrderItem> items;
@@ -62,11 +63,11 @@ class _OrderItemsListState extends State<OrderItemsList> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(isWarning ? 'Cảnh báo: Xóa khi đã hoàn tất?' : 'Xóa sản phẩm?'),
-        content: Text(isWarning ? 'Đơn hàng này đã hoàn tất. Việc xóa sản phẩm có thể ảnh hưởng đến lịch sử. Bạn có chắc chắn muốn xóa ${item.name}?' : 'Bạn có chắc chắn muốn xóa ${item.name}?'),
+        title: Text(isWarning ? '${AppLocalizations.tr('warning')}: ${AppLocalizations.tr('delete')}?' : AppLocalizations.tr('delete')),
+        content: Text(isWarning ? AppLocalizations.tr('order_completed_edit_warn') : '${AppLocalizations.tr('delete_confirm')} ${item.name}?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.tr('cancel'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.tr('delete'), style: const TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -83,11 +84,11 @@ class _OrderItemsListState extends State<OrderItemsList> {
       final confirm = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Cảnh báo'),
-          content: const Text('Đơn hàng đã hoàn tất. Bạn có chắc chắn muốn sửa đổi sản phẩm?'),
+          title: Text(AppLocalizations.tr('warning')),
+          content: Text(AppLocalizations.tr('order_completed_edit_warn')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sửa', style: TextStyle(color: Colors.orange))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.tr('cancel'))),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.tr('edit'), style: const TextStyle(color: Colors.orange))),
           ],
         ),
       );
@@ -140,7 +141,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
     setState(() {
       _selectedItemIds.clear();
     });
-    if (mounted) TopBanner.show(context, 'Đã hủy gộp các sản phẩm được chọn');
+    if (mounted) TopBanner.show(context, AppLocalizations.tr('ungroup_success'));
   }
 
   void _moveSelectedItemsToGroup() {
@@ -150,7 +151,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Di chuyển vào nhóm'),
+          title: Text(AppLocalizations.tr('move_to_group')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: widget.order.groups.map((group) {
@@ -177,7 +178,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
                   setState(() {
                     _selectedItemIds.clear();
                   });
-                  if (mounted) TopBanner.show(context, 'Đã di chuyển vào nhóm ${group.name}');
+                  if (mounted) TopBanner.show(context, '${AppLocalizations.tr('moved_to_group_success')} ${group.name}');
                 },
               );
             }).toList(),
@@ -185,7 +186,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hủy'),
+              child: Text(AppLocalizations.tr('cancel')),
             ),
           ],
         );
@@ -214,11 +215,11 @@ class _OrderItemsListState extends State<OrderItemsList> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(isWarning ? 'Cảnh báo: Xóa nhóm khi đã hoàn tất?' : 'Xóa nhóm?'),
-        content: Text(isWarning ? 'Đơn hàng đã hoàn tất. Bạn có chắc chắn muốn xóa nhóm "${group.name}"?' : 'Bạn có chắc chắn muốn xóa nhóm "${group.name}"? Các sản phẩm trong nhóm sẽ không bị xóa.'),
+        title: Text(isWarning ? AppLocalizations.tr('delete_group_warning_title') : AppLocalizations.tr('delete')),
+        content: Text(isWarning ? AppLocalizations.tr('delete_group_warning_content') : AppLocalizations.tr('delete_group_confirm')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Xóa', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.tr('cancel'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.tr('delete'), style: const TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -288,7 +289,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${widget.items.length} sản phẩm',
+              '${widget.items.length} ${AppLocalizations.tr('items_count')}',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 18,
@@ -308,19 +309,19 @@ class _OrderItemsListState extends State<OrderItemsList> {
                       TextButton.icon(
                         onPressed: _createGroup,
                         icon: const Icon(Icons.group_work_outlined),
-                        label: const Text('Gộp nhóm'),
+                        label: Text(AppLocalizations.tr('group_work')),
                       ),
                     if (showMove)
                       TextButton.icon(
                         onPressed: _moveSelectedItemsToGroup,
                         icon: const Icon(Icons.drive_file_move_outlined),
-                        label: const Text('Di chuyển'),
+                        label: Text(AppLocalizations.tr('move')),
                       ),
                     if (showUngroup)
                       TextButton.icon(
                         onPressed: _ungroupSelectedItems,
                         icon: const Icon(Icons.layers_clear_outlined),
-                        label: const Text('Hủy gộp'),
+                        label: Text(AppLocalizations.tr('ungroup')),
                       ),
                     Checkbox(
                       value: allSelected,
@@ -405,6 +406,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: OrderItemCard(
                           item: item,
+                          orderCurrency: widget.order.currency,
                           isSelected: _selectedItemIds.contains(item.id),
                           onSelectChanged: (_) => _toggleSelection(item.id, globalIndex),
                           onEdit: () => _editItem(item),
@@ -431,7 +433,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text('${exp.name}:', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
-                              Text('+ ${AppFormat.currency(val)}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                              Text('+ ${AppFormat.formatWithCodeAndSymbol(val, widget.order.currency, AppFormat.getSymbol(widget.order.currency))}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                             ],
                           ),
                         );
@@ -445,7 +447,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text('${exp.name}:', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
-                              Text('- ${AppFormat.currency(val.abs())}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                              Text('- ${AppFormat.formatWithCodeAndSymbol(val.abs(), widget.order.currency, AppFormat.getSymbol(widget.order.currency))}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                             ],
                           ),
                         );
@@ -466,7 +468,11 @@ class _OrderItemsListState extends State<OrderItemsList> {
                             ),
                           ),
                           Text(
-                            AppFormat.currency(group.calculateGroupTotal(groupSubtotal)),
+                            AppFormat.formatWithCodeAndSymbol(
+                              group.calculateGroupTotal(groupSubtotal), 
+                              widget.order.currency, 
+                              AppFormat.getSymbol(widget.order.currency)
+                            ),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.bold,
@@ -492,6 +498,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
             int globalIndex = widget.items.indexOf(item);
             return OrderItemCard(
               item: item,
+              orderCurrency: widget.order.currency,
               isSelected: _selectedItemIds.contains(item.id),
               onSelectChanged: (_) => _toggleSelection(item.id, globalIndex),
               onEdit: () => _editItem(item),

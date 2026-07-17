@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import '../../../../../models/project_models.dart';
 import '../../../../../main.dart';
+import '../../../../../services/app_localizations.dart';
+import '../../../../../utils/status_helpers.dart';
 
 class OrderFilterCriteria {
   String? projectId;
   String? supplier;
   List<OrderStatus> statuses;
-  String dateRange; // 'Tất cả', 'Hôm nay', 'Tuần này', 'Tháng này'
+  String dateRange; // 'all', 'today', 'week', 'month'
   String sortBy; // 'newest', 'oldest', 'highest_amount', 'lowest_amount'
 
   OrderFilterCriteria({
     this.projectId,
     this.supplier,
     this.statuses = const [],
-    this.dateRange = 'Tất cả',
+    this.dateRange = 'all',
     this.sortBy = 'newest',
   });
 }
@@ -67,7 +69,7 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
       _selectedProjectId = null;
       _selectedSupplier = null;
       _selectedStatuses = [];
-      _dateRange = 'Tất cả';
+      _dateRange = 'all';
       _sortBy = 'newest';
     });
   }
@@ -93,7 +95,7 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Bộ lọc & Sắp xếp',
+                AppLocalizations.tr(context, 'filter_sort'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -102,7 +104,10 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
               ),
               TextButton(
                 onPressed: _reset,
-                child: Text('Đặt lại', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                child: Text(
+                  AppLocalizations.tr(context, 'filter_reset'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                ),
               ),
             ],
           ),
@@ -112,21 +117,21 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionTitle('Sắp xếp theo'),
+                  _buildSectionTitle(AppLocalizations.tr(context, 'sort_by')),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: [
-                      _buildChoiceChip('Mới nhất', 'newest', _sortBy, (v) => setState(() => _sortBy = 'newest')),
-                      _buildChoiceChip('Cũ nhất', 'oldest', _sortBy, (v) => setState(() => _sortBy = 'oldest')),
-                      _buildChoiceChip('Giá trị cao nhất', 'highest_amount', _sortBy, (v) => setState(() => _sortBy = 'highest_amount')),
-                      _buildChoiceChip('Giá trị thấp nhất', 'lowest_amount', _sortBy, (v) => setState(() => _sortBy = 'lowest_amount')),
+                      _buildChoiceChip(AppLocalizations.tr(context, 'sort_newest'), 'newest', _sortBy, (v) => setState(() => _sortBy = 'newest')),
+                      _buildChoiceChip(AppLocalizations.tr(context, 'sort_oldest'), 'oldest', _sortBy, (v) => setState(() => _sortBy = 'oldest')),
+                      _buildChoiceChip(AppLocalizations.tr(context, 'sort_highest'), 'highest_amount', _sortBy, (v) => setState(() => _sortBy = 'highest_amount')),
+                      _buildChoiceChip(AppLocalizations.tr(context, 'sort_lowest'), 'lowest_amount', _sortBy, (v) => setState(() => _sortBy = 'lowest_amount')),
                     ],
                   ),
                   const SizedBox(height: 24),
 
                   if (widget.showProjectFilter) ...[
-                    _buildSectionTitle('Dự án'),
+                    _buildSectionTitle(AppLocalizations.tr(context, 'project')),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -138,11 +143,11 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                         child: DropdownButton<String?>(
                           isExpanded: true,
                           value: _selectedProjectId,
-                          hint: Text('Tất cả dự án', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                          hint: Text(AppLocalizations.tr(context, 'all_projects'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                           dropdownColor: Theme.of(context).dividerColor,
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                           items: [
-                            const DropdownMenuItem(value: null, child: Text('Tất cả dự án')),
+                            DropdownMenuItem(value: null, child: Text(AppLocalizations.tr(context, 'all_projects'))),
                             ...projectController.projects.map(
                               (p) => DropdownMenuItem(value: p.id, child: Text(p.name)),
                             ),
@@ -154,7 +159,7 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                     const SizedBox(height: 24),
                   ],
 
-                  _buildSectionTitle('Trạng thái đơn hàng'),
+                  _buildSectionTitle(AppLocalizations.tr(context, 'order_status')),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -162,7 +167,7 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                     children: OrderStatus.values.map((status) {
                       final isSelected = _selectedStatuses.contains(status);
                       return FilterChip(
-                        label: Text(_getStatusName(status)),
+                        label: Text(orderStatusToString(status)),
                         selected: isSelected,
                         selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                         checkmarkColor: Theme.of(context).colorScheme.primary,
@@ -186,18 +191,23 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                   ),
                   const SizedBox(height: 24),
 
-                  _buildSectionTitle('Thời gian'),
+                  _buildSectionTitle(AppLocalizations.tr(context, 'time_filter')),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    children: ['Tất cả', 'Hôm nay', 'Tuần này', 'Tháng này'].map((range) {
-                      return _buildChoiceChip(range, range, _dateRange, (v) => setState(() => _dateRange = range));
+                    children: ['all', 'today', 'week', 'month'].map((range) {
+                      String label = '';
+                      if (range == 'all') label = AppLocalizations.tr(context, 'date_all');
+                      else if (range == 'today') label = AppLocalizations.tr(context, 'date_today');
+                      else if (range == 'week') label = AppLocalizations.tr(context, 'date_week');
+                      else if (range == 'month') label = AppLocalizations.tr(context, 'date_month');
+                      return _buildChoiceChip(label, range, _dateRange, (v) => setState(() => _dateRange = range));
                     }).toList(),
                   ),
                   const SizedBox(height: 24),
 
                   if (suppliers.isNotEmpty) ...[
-                    _buildSectionTitle('Nhà cung cấp'),
+                    _buildSectionTitle(AppLocalizations.tr(context, 'supplier_label')),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -209,11 +219,11 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                         child: DropdownButton<String?>(
                           isExpanded: true,
                           value: _selectedSupplier,
-                          hint: Text('Tất cả nhà cung cấp', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                          hint: Text(AppLocalizations.tr(context, 'all_suppliers'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                           dropdownColor: Theme.of(context).dividerColor,
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                           items: [
-                            const DropdownMenuItem(value: null, child: Text('Tất cả nhà cung cấp')),
+                            DropdownMenuItem(value: null, child: Text(AppLocalizations.tr(context, 'all_suppliers'))),
                             ...suppliers.map((s) => DropdownMenuItem(value: s, child: Text(s))),
                           ],
                           onChanged: (val) => setState(() => _selectedSupplier = val),
@@ -237,7 +247,7 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                 foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              child: const Text('Áp dụng', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(AppLocalizations.tr(context, 'apply_filter'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -270,24 +280,5 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
       ),
       onSelected: onSelected,
     );
-  }
-
-  String _getStatusName(OrderStatus status) {
-    switch (status) {
-      case OrderStatus.notStarted:
-        return 'Chưa bắt đầu';
-      case OrderStatus.processing:
-        return 'Đang xử lý';
-      case OrderStatus.shipping:
-        return 'Đang giao hàng';
-      case OrderStatus.completed:
-        return 'Hoàn tất';
-      case OrderStatus.cancelled:
-        return 'Đã hủy';
-      case OrderStatus.failed:
-        return 'Thất bại';
-      case OrderStatus.resolving:
-        return 'Đang giải quyết';
-    }
   }
 }

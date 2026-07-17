@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../models/project_models.dart';
 import '../../widgets/cards/bento_card.dart';
+import '../../../../services/app_config.dart';
 import '../../../../utils/currency_formatter.dart';
+import '../../../../services/app_localizations.dart';
+import '../../../../utils/status_helpers.dart';
 
 class CreateProjectBudgetInputCard extends StatelessWidget {
   final TextEditingController budgetController;
@@ -23,23 +26,10 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
     required this.onEndDateTap,
   });
 
-  String _statusToString(ProjectStatus status) {
-    switch (status) {
-      case ProjectStatus.planned:
-        return 'Kế hoạch';
-      case ProjectStatus.inProgress:
-        return 'Hoạt động';
-      case ProjectStatus.completed:
-        return 'Hoàn thành';
-      case ProjectStatus.cancelled:
-        return 'Đã hủy';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return BentoCard(
-      title: 'Ngân sách & Thời gian',
+      title: AppLocalizations.tr(context, 'budget_time_title'),
       icon: Icons.account_balance_wallet_outlined,
       child: Column(
         children: [
@@ -50,14 +40,14 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
                   controller: budgetController,
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
-                    labelText: 'Ngân sách',
+                    labelText: AppLocalizations.tr(context, 'budget_title'),
                     labelStyle: TextStyle(
                       color: (Theme.of(context).textTheme.bodyMedium?.color ??
                               Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5),
                     ),
                     filled: true,
                     fillColor: Theme.of(context).scaffoldBackgroundColor,
-                    suffixText: 'VNĐ',
+                    suffixText: appConfig.currencyCode,
                     suffixStyle: TextStyle(
                       color: (Theme.of(context).textTheme.bodyMedium?.color ??
                               Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5),
@@ -80,9 +70,9 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
                   keyboardType: TextInputType.number,
                   inputFormatters: [CurrencyInputFormatter()],
                   validator: (val) {
-                    if (val == null || val.trim().isEmpty) return 'Nhập ngân sách';
+                    if (val == null || val.trim().isEmpty) return AppLocalizations.tr(context, 'budget_required_err');
                     double? budget = CurrencyInputFormatter.extractDouble(val);
-                    if (budget <= 0) return 'Ngân sách phải > 0';
+                    if (budget <= 0) return AppLocalizations.tr(context, 'budget_positive_err');
                     return null;
                   },
                 ),
@@ -95,7 +85,7 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
             dropdownColor: Theme.of(context).cardColor,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
             decoration: InputDecoration(
-              labelText: 'Trạng thái',
+              labelText: AppLocalizations.tr(context, 'status_label'),
               labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
               filled: true,
               fillColor: Theme.of(context).scaffoldBackgroundColor,
@@ -117,7 +107,7 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
                 .map(
                   (s) => DropdownMenuItem(
                     value: s,
-                    child: Text(_statusToString(s)),
+                    child: Text(projectStatusToString(s)),
                   ),
                 )
                 .toList(),
@@ -140,7 +130,7 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Ngày bắt đầu',
+                          AppLocalizations.tr(context, 'start_date_label'),
                           style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 13),
                         ),
                         const SizedBox(height: 4),
@@ -172,7 +162,7 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Ngày kết thúc',
+                          AppLocalizations.tr(context, 'end_date_label'),
                           style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 13),
                         ),
                         const SizedBox(height: 4),

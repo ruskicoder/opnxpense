@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../main.dart';
 import '../../../models/project_models.dart';
+import '../../../services/app_localizations.dart';
 import '../../widgets/reports/analytics_filter_tabs.dart';
 import '../../widgets/reports/analytics_chart_section.dart';
 import '../../widgets/reports/analytics_category_list.dart';
@@ -53,10 +54,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           (now.year - order.orderDate.year) * 12 +
           now.month -
           order.orderDate.month;
+      final double amt = projectController.getOrderAmountInDefaultCurrency(order);
       if (monthDiff < 0) {
-        totals[4] += order.totalAmount;
+        totals[4] += amt;
       } else if (monthDiff < 5) {
-        totals[4 - monthDiff] += order.totalAmount;
+        totals[4 - monthDiff] += amt;
       }
     }
     return totals;
@@ -69,7 +71,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         (p) => p.id == order.projectId,
       );
       if (idx >= 0) {
-        totals[idx] += order.totalAmount;
+        totals[idx] += projectController.getOrderAmountInDefaultCurrency(order);
       }
     }
     return totals;
@@ -78,8 +80,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Map<String, double> _getCategoryTotals(List<Order> orders) {
     Map<String, double> catTotals = {};
     for (var order in orders) {
-      final type = order.goodsType.isNotEmpty ? order.goodsType : 'Khác';
-      catTotals[type] = (catTotals[type] ?? 0.0) + order.totalAmount;
+      final type = order.goodsType.isNotEmpty ? order.goodsType : AppLocalizations.tr('other');
+      catTotals[type] = (catTotals[type] ?? 0.0) + projectController.getOrderAmountInDefaultCurrency(order);
     }
     return catTotals;
   }
@@ -96,7 +98,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         : _getMonthlyTotals(validOrders);
     final double grandTotal = validOrders.fold(
       0.0,
-      (sum, o) => sum + o.totalAmount,
+      (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o),
     );
 
     double maxVal = 0;
@@ -109,21 +111,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     }
 
     final String chartTitle = isAllProjectsMode
-        ? 'Chi tiêu theo dự án'
-        : 'Chi tiêu theo tháng';
+        ? AppLocalizations.tr('spending_by_project')
+        : AppLocalizations.tr('spending_by_month');
     final String chartSummaryText;
     if (maxVal > 0) {
       if (isAllProjectsMode && projectController.projects.isNotEmpty) {
         final projName = projectController.projects[maxIdx].name;
-        chartSummaryText =
-            '$projName: ${AppFormat.currency(maxVal)} chi tiêu cao nhất';
+        chartSummaryText = AppLocalizations.tr('highest_spending_project_desc')
+            .replaceAll('{projName}', projName)
+            .replaceAll('{amount}', AppFormat.currency(maxVal));
       } else {
         final monthInt = (DateTime.now().month - 4 + maxIdx - 1) % 12 + 1;
-        chartSummaryText =
-            'Tháng $monthInt: ${AppFormat.currency(maxVal)} chi tiêu cao nhất';
+        chartSummaryText = AppLocalizations.tr('highest_spending_month_desc')
+            .replaceAll('{month}', monthInt.toString())
+            .replaceAll('{amount}', AppFormat.currency(maxVal));
       }
     } else {
-      chartSummaryText = 'Chưa có dữ liệu chi tiêu';
+      chartSummaryText = AppLocalizations.tr('no_spending_data_yet');
     }
 
     final categoryTotals = _getCategoryTotals(validOrders);
@@ -157,7 +161,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          'Báo cáo',
+                          AppLocalizations.tr('reports_title'),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 28,
@@ -167,7 +171,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                         InkWell(
                           onTap: () {
-                            AppUI.showToast(context, 'Đang tạo báo cáo để tải xuống...', type: ToastType.info);
+                            AppUI.showToast(context, AppLocalizations.tr('generating_report_download'), type: ToastType.info);
                           },
                           borderRadius: BorderRadius.circular(24),
                           child: Container(

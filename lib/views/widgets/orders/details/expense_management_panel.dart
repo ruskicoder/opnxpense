@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../main.dart';
 import '../../../../models/project_models.dart';
 import '../../../../utils/app_format.dart';
+import '../../../../services/app_localizations.dart';
 
 class ExpenseManagementPanel extends StatefulWidget {
   final Order order;
@@ -19,6 +20,7 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
       builder: (context) {
         return _ExpenseEditorDialog(
           initialExpense: expense,
+          currencyCode: widget.order.currency,
           onSave: (edited) async {
             final newExpenses = List<OrderExpense>.from(widget.order.expenses);
             newExpenses[index] = edited;
@@ -37,6 +39,7 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
       builder: (context) {
         return _ExpenseEditorDialog(
           initialExpense: OrderExpense(name: '', value: 0, isPercentage: false, operant: '+'),
+          currencyCode: widget.order.currency,
           onSave: (added) async {
             final newExpenses = List<OrderExpense>.from(widget.order.expenses)..add(added);
             final updatedOrder = widget.order.copyWith(expenses: newExpenses);
@@ -69,7 +72,7 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Phụ phí đơn hàng',
+              AppLocalizations.tr(context, 'order_expenses'),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 18,
@@ -81,7 +84,7 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
               TextButton.icon(
                 onPressed: _addExpense,
                 icon: const Icon(Icons.add),
-                label: const Text('Thêm phí'),
+                label: Text(AppLocalizations.tr(context, 'add_expense_btn')),
               ),
           ],
         ),
@@ -93,7 +96,7 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               title: Text('${expense.name} ${expense.isPercentage ? '(${expense.value}%)' : ''}'),
-              subtitle: Text('${expense.operant == '-' ? 'Trừ' : 'Cộng'}: ${AppFormat.currency(expense.isPercentage ? 0 : expense.value)}'),
+              subtitle: Text('${expense.operant == '-' ? AppLocalizations.tr(context, 'sub_operant') : AppLocalizations.tr(context, 'add_operant')}: ${AppFormat.formatWithCodeAndSymbol(expense.isPercentage ? 0.0 : expense.value, widget.order.currency, AppFormat.getSymbol(widget.order.currency))}'),
               trailing: canEdit ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -117,9 +120,14 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
 
 class _ExpenseEditorDialog extends StatefulWidget {
   final OrderExpense initialExpense;
+  final String currencyCode;
   final ValueChanged<OrderExpense> onSave;
 
-  const _ExpenseEditorDialog({required this.initialExpense, required this.onSave});
+  const _ExpenseEditorDialog({
+    required this.initialExpense,
+    required this.currencyCode,
+    required this.onSave,
+  });
 
   @override
   State<_ExpenseEditorDialog> createState() => _ExpenseEditorDialogState();
@@ -144,7 +152,9 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.initialExpense.name.isEmpty ? 'Thêm Phụ Phí' : 'Sửa Phụ Phí'),
+      title: Text(widget.initialExpense.name.isEmpty
+          ? AppLocalizations.tr(context, 'add_sub_expense_title')
+          : AppLocalizations.tr(context, 'edit_sub_expense_title')),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -153,8 +163,8 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
             children: [
               TextFormField(
                 initialValue: _name,
-                decoration: const InputDecoration(labelText: 'Tên phụ phí'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Bắt buộc' : null,
+                decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_name_label')),
+                validator: (v) => v == null || v.trim().isEmpty ? AppLocalizations.tr(context, 'required_err') : null,
                 onSaved: (v) => _name = v!.trim(),
               ),
               const SizedBox(height: 8),
@@ -163,24 +173,24 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       value: _operant,
-                      items: const [
-                        DropdownMenuItem(value: '+', child: Text('Cộng (+)')),
-                        DropdownMenuItem(value: '-', child: Text('Trừ (-)')),
+                      items: [
+                        DropdownMenuItem(value: '+', child: Text(AppLocalizations.tr(context, 'add_operant'))),
+                        DropdownMenuItem(value: '-', child: Text(AppLocalizations.tr(context, 'sub_operant'))),
                       ],
                       onChanged: (v) { if (v != null) setState(() => _operant = v); },
-                      decoration: const InputDecoration(labelText: 'Loại'),
+                      decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_type_label')),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: DropdownButtonFormField<bool>(
                       value: _isPercentage,
-                      items: const [
-                        DropdownMenuItem(value: false, child: Text('VND')),
-                        DropdownMenuItem(value: true, child: Text('%')),
+                      items: [
+                        DropdownMenuItem(value: false, child: Text(widget.currencyCode)),
+                        DropdownMenuItem(value: true, child: const Text('%')),
                       ],
                       onChanged: (v) { if (v != null) setState(() => _isPercentage = v); },
-                      decoration: const InputDecoration(labelText: 'Đơn vị'),
+                      decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_unit_label')),
                     ),
                   ),
                 ],
@@ -190,10 +200,10 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
                 initialValue: _value.toString(),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                decoration: const InputDecoration(labelText: 'Giá trị'),
+                decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_value_label')),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Bắt buộc';
-                  if (double.tryParse(v) == null) return 'Không hợp lệ';
+                  if (v == null || v.trim().isEmpty) return AppLocalizations.tr(context, 'required_err');
+                  if (double.tryParse(v) == null) return AppLocalizations.tr(context, 'invalid_err');
                   return null;
                 },
                 onSaved: (v) => _value = double.parse(v!),
@@ -205,7 +215,7 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
+          child: Text(AppLocalizations.tr(context, 'cancel')),
         ),
         TextButton(
           onPressed: () {
@@ -220,7 +230,7 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
               ));
             }
           },
-          child: const Text('Lưu'),
+          child: Text(AppLocalizations.tr(context, 'save_uom_btn')),
         ),
       ],
     );

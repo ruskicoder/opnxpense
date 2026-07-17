@@ -278,6 +278,8 @@ class Order {
   String goodsType;
   PaymentMethod expectedPaymentMethod;
   List<String> invoiceUrls;
+  String currency;
+  double exchangeRate;
 
   Order({
     String? id,
@@ -299,6 +301,8 @@ class Order {
     this.goodsType = 'Thiết bị hàn',
     this.expectedPaymentMethod = PaymentMethod.bankTransfer,
     this.invoiceUrls = const [],
+    this.currency = 'VND',
+    this.exchangeRate = 25400.0,
   })  : id = id ?? const Uuid().v4(),
         expenses = expenses ??
             [
@@ -358,6 +362,8 @@ class Order {
     String? goodsType,
     PaymentMethod? expectedPaymentMethod,
     List<String>? invoiceUrls,
+    String? currency,
+    double? exchangeRate,
   }) {
     return Order(
       id: id ?? this.id,
@@ -380,6 +386,8 @@ class Order {
       expectedPaymentMethod:
           expectedPaymentMethod ?? this.expectedPaymentMethod,
       invoiceUrls: invoiceUrls ?? this.invoiceUrls,
+      currency: currency ?? this.currency,
+      exchangeRate: exchangeRate ?? this.exchangeRate,
     );
   }
 
@@ -404,6 +412,8 @@ class Order {
       'goodsType': goodsType,
       'expectedPaymentMethod': expectedPaymentMethod.name,
       'invoiceUrls': invoiceUrls,
+      'currency': currency,
+      'exchangeRate': exchangeRate,
     };
   }
 
@@ -446,6 +456,8 @@ class Order {
               ?.map((e) => e.toString())
               .toList() ??
           [],
+      currency: json['currency'] as String? ?? 'VND',
+      exchangeRate: (json['exchangeRate'] as num?)?.toDouble() ?? 25400.0,
     );
   }
 }

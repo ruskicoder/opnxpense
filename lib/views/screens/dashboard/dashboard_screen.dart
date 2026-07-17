@@ -4,6 +4,7 @@ import '../../../models/project_models.dart';
 import '../../widgets/dashboard/dashboard_balance_card.dart';
 import '../../widgets/dashboard/dashboard_status_row.dart';
 import '../../widgets/dashboard/dashboard_project_list.dart';
+import '../../../services/app_localizations.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -70,7 +71,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   processingOrders: processingOrdersList,
                 ),
                 const SizedBox(height: 24),
-                _buildSectionHeader('Dự án của bạn', () {}),
+                _buildSectionHeader(AppLocalizations.tr('your_projects'), () {}),
                 const SizedBox(height: 12),
                 DashboardProjectList(),
               ],
@@ -97,7 +98,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         GestureDetector(
           onTap: onSeeAll,
           child: Text(
-            'xem tất cả',
+            AppLocalizations.tr('see_all'),
             style: TextStyle(
               color: Theme.of(context).colorScheme.primary, 
               fontSize: 14,

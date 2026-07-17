@@ -4,6 +4,8 @@ import '../../models/project_models.dart';
 import '../../models/notification_models.dart';
 import '../../utils/status_helpers.dart';
 import '../project_controller_base.dart';
+import '../../services/app_config.dart';
+import '../../services/app_localizations.dart';
 
 mixin OrderMixin on ProjectControllerBase {
   List<Order> getOrdersForProject(String projectId) {
@@ -19,8 +21,8 @@ mixin OrderMixin on ProjectControllerBase {
     
     addNotification(AppNotification(
       userEmail: 'admin',
-      title: 'Đơn hàng mới',
-      body: 'Đơn hàng "${order.name}" vừa được tạo.',
+      title: AppLocalizations.tr('new_order_noti_title'),
+      body: AppLocalizations.tr('new_order_noti_body').replaceAll('{name}', order.name),
       projectId: order.projectId,
     ));
 
@@ -37,8 +39,10 @@ mixin OrderMixin on ProjectControllerBase {
         if (oldStatus != null && oldStatus != order.orderStatus) {
           addNotification(AppNotification(
             userEmail: 'admin',
-            title: 'Cập nhật đơn hàng',
-            body: 'Trạng thái đơn hàng "${order.name}" đã chuyển sang ${orderStatusToString(order.orderStatus)}.',
+            title: AppLocalizations.tr('update_order_noti_title'),
+            body: AppLocalizations.tr('update_order_noti_body')
+                .replaceAll('{name}', order.name)
+                .replaceAll('{status}', orderStatusToString(order.orderStatus)),
             projectId: order.projectId,
           ));
         }
@@ -141,6 +145,14 @@ mixin OrderMixin on ProjectControllerBase {
     return false;
   }
 
+  double getOrderAmountInDefaultCurrency(Order order) {
+    final defaultCurrency = appConfig.currencyCode;
+    if (order.currency == defaultCurrency) return order.totalAmount;
+    final defaultRate = appConfig.getRate(defaultCurrency);
+    final orderRate = order.exchangeRate <= 0 ? 1.0 : order.exchangeRate;
+    return order.totalAmount * (defaultRate / orderRate);
+  }
+
   int getOverBudgetProjectCount() {
     int count = 0;
     for (var project in projectsList) {
@@ -155,15 +167,15 @@ mixin OrderMixin on ProjectControllerBase {
       ).where((o) => isOrderDisputed(o));
       double spent = projectOrdersSpent.fold(
         0.0,
-        (sum, order) => sum + order.totalAmount,
+        (sum, order) => sum + getOrderAmountInDefaultCurrency(order),
       );
       double processing = projectOrdersProcessing.fold(
         0.0,
-        (sum, order) => sum + order.totalAmount,
+        (sum, order) => sum + getOrderAmountInDefaultCurrency(order),
       );
       double disputed = projectOrdersDisputed.fold(
         0.0,
-        (sum, order) => sum + order.totalAmount,
+        (sum, order) => sum + getOrderAmountInDefaultCurrency(order),
       );
       if ((spent + processing + disputed) > project.budget) {
         count++;
@@ -175,19 +187,19 @@ mixin OrderMixin on ProjectControllerBase {
   double getProcessingAmount() {
     return orders
         .where((o) => isOrderProcessing(o))
-        .fold(0.0, (sum, order) => sum + order.totalAmount);
+        .fold(0.0, (sum, order) => sum + getOrderAmountInDefaultCurrency(order));
   }
 
   double getTotalSpent() {
     return orders
         .where((o) => isOrderValidSpent(o))
-        .fold(0.0, (sum, order) => sum + order.totalAmount);
+        .fold(0.0, (sum, order) => sum + getOrderAmountInDefaultCurrency(order));
   }
 
   double getDisputedAmount() {
     return orders
         .where((o) => isOrderDisputed(o))
-        .fold(0.0, (sum, order) => sum + order.totalAmount);
+        .fold(0.0, (sum, order) => sum + getOrderAmountInDefaultCurrency(order));
   }
 
   int getFailedOrdersCount() {

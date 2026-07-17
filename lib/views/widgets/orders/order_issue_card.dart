@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../models/project_models.dart';
+import '../../../../services/app_localizations.dart';
+import '../../../../utils/status_helpers.dart';
 
 class OrderIssueCard extends StatefulWidget {
   final Order order;
@@ -82,9 +84,9 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                       color: Theme.of(context).colorScheme.error,
                       size: 18,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Lý do thất bại',
+                      AppLocalizations.tr(context, 'failed_reason_title'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                         fontWeight: FontWeight.bold,
@@ -104,17 +106,17 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
               ],
               if (widget.order.resolutionTask != null &&
                   widget.order.resolutionTask!.isNotEmpty) ...[
-                const Row(
+                Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.engineering_outlined,
                       color: Color(0xFFFF9800),
                       size: 18,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Cách xử lý',
-                      style: TextStyle(
+                      AppLocalizations.tr(context, 'resolution_title'),
+                      style: const TextStyle(
                         color: Color(0xFFFF9800),
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -156,9 +158,9 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                     color: Theme.of(context).colorScheme.error,
                     size: 18,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
-                    'Báo cáo sự cố',
+                    AppLocalizations.tr(context, 'report_issue_title'),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                       fontWeight: FontWeight.bold,
@@ -172,7 +174,7 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                 controller: _reasonController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
-                  labelText: 'Lý do thất bại (bắt buộc)',
+                  labelText: AppLocalizations.tr(context, 'failed_reason_label'),
                   labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
                   filled: true,
                   fillColor: Theme.of(context).dividerColor,
@@ -191,7 +193,7 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Vui lòng nhập lý do thất bại';
+                    return AppLocalizations.tr(context, 'failed_reason_required');
                   }
                   return null;
                 },
@@ -201,7 +203,7 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                 controller: _taskController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
-                  labelText: 'Cách xử lý sự cố (bắt buộc)',
+                  labelText: AppLocalizations.tr(context, 'resolution_task_label'),
                   labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
                   filled: true,
                   fillColor: Theme.of(context).dividerColor,
@@ -220,7 +222,7 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Vui lòng nhập cách xử lý sự cố';
+                    return AppLocalizations.tr(context, 'resolution_task_required');
                   }
                   return null;
                 },
@@ -240,7 +242,7 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                           side: BorderSide(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.5)),
                         ),
                       ),
-                      child: const Text('Đã Huỷ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      child: Text(orderStatusToString(OrderStatus.cancelled), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -255,7 +257,7 @@ class _OrderIssueCardState extends State<OrderIssueCard> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Hoàn Tất', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      child: Text(orderStatusToString(OrderStatus.completed), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],

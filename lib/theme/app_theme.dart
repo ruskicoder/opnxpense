@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
+  // 1. Light Theme
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
@@ -79,6 +80,7 @@ class AppTheme {
     );
   }
 
+  // 2. Material Design Standard Dark Theme
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
@@ -154,6 +156,35 @@ class AppTheme {
       ),
       dividerColor: const Color(0xFF2C2C2E),
       iconTheme: const IconThemeData(color: Colors.white),
+    );
+  }
+
+  // 3. AMOLED Black Theme (Scaffold is pitch black)
+  static ThemeData get amoledTheme {
+    final baseDark = darkTheme;
+    return baseDark.copyWith(
+      scaffoldBackgroundColor: Colors.black,
+      colorScheme: baseDark.colorScheme.copyWith(
+        surface: const Color(0xFF0F0F0F),
+        onSurface: Colors.white,
+      ),
+      cardTheme: baseDark.cardTheme.copyWith(
+        color: const Color(0xFF0E0E0E),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFF1F1F1F), width: 1),
+        ),
+      ),
+      bottomSheetTheme: baseDark.bottomSheetTheme.copyWith(
+        backgroundColor: const Color(0xFF0F0F0F),
+      ),
+      dialogTheme: baseDark.dialogTheme.copyWith(
+        backgroundColor: const Color(0xFF0F0F0F),
+      ),
+      inputDecorationTheme: baseDark.inputDecorationTheme.copyWith(
+        fillColor: const Color(0xFF0F0F0F),
+      ),
+      dividerColor: const Color(0xFF1F1F1F),
     );
   }
 }

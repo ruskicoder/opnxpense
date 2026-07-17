@@ -3,6 +3,7 @@ import '../../models/project_models.dart';
 import '../../models/notification_models.dart';
 import '../../utils/status_helpers.dart';
 import '../project_controller_base.dart';
+import '../../services/app_localizations.dart';
 
 mixin PaymentMixin on ProjectControllerBase {
   List<Payment> getPaymentsForOrder(String orderId) {
@@ -127,10 +128,15 @@ mixin PaymentMixin on ProjectControllerBase {
 
     await recalculateOrderPaymentStatus(projectId, payment.orderId);
     
+    final order = ordersMap[projectId]?.firstWhere((o) => o.id == payment.orderId);
+    final String formattedAmount = order != null 
+        ? AppFormat.formatWithCodeAndSymbol(payment.amount, order.currency, AppFormat.getSymbol(order.currency))
+        : AppFormat.currency(payment.amount);
+
     addNotification(AppNotification(
       userEmail: 'admin',
-      title: 'Thanh toán mới',
-      body: 'Khoản thanh toán ${AppFormat.currency(payment.amount)} đã được tạo.',
+      title: AppLocalizations.tr('new_payment_noti_title'),
+      body: AppLocalizations.tr('new_payment_noti_body').replaceAll('{amount}', formattedAmount),
       projectId: projectId,
     ));
     
@@ -155,8 +161,8 @@ mixin PaymentMixin on ProjectControllerBase {
     if (oldStatus != payment.status) {
       addNotification(AppNotification(
         userEmail: 'admin',
-        title: 'Cập nhật thanh toán',
-        body: 'Trạng thái thanh toán đã chuyển sang ${paymentStatusToString(payment.status)}.',
+        title: AppLocalizations.tr('update_payment_noti_title'),
+        body: AppLocalizations.tr('update_payment_noti_body').replaceAll('{status}', paymentStatusToString(payment.status)),
         projectId: projectId,
       ));
     }

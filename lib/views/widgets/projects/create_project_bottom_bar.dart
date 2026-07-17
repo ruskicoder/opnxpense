@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/app_localizations.dart';
 
 class CreateProjectBottomBar extends StatelessWidget {
   final VoidCallback onSave;
@@ -14,7 +15,7 @@ class CreateProjectBottomBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       padding: EdgeInsets.only(
         left: 24,
@@ -35,7 +36,7 @@ class CreateProjectBottomBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Theme.of(context).colorScheme.primary, Color(0xFF38EF7D)],
+                  colors: [Theme.of(context).colorScheme.primary, const Color(0xFF38EF7D)],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
@@ -52,9 +53,9 @@ class CreateProjectBottomBar extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add_task, color: Theme.of(context).colorScheme.onSurface, size: 24),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Text(
-                    'TẠO DỰ ÁN',
+                    AppLocalizations.tr(context, 'create_project_btn').toUpperCase(),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,

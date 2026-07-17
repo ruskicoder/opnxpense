@@ -3,9 +3,11 @@ import 'package:intl/intl.dart';
 import '../../../models/project_models.dart';
 import '../../../utils/status_helpers.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/app_localizations.dart';
 
 class PaymentItemCard extends StatelessWidget {
   final Payment p;
+  final String orderCurrency;
   final VoidCallback? onTap;
   final List<PaymentStatus> validStatuses;
   final ValueChanged<PaymentStatus>? onStatusChanged;
@@ -13,6 +15,7 @@ class PaymentItemCard extends StatelessWidget {
   const PaymentItemCard({
     super.key, 
     required this.p, 
+    required this.orderCurrency,
     this.onTap,
     this.validStatuses = const [],
     this.onStatusChanged,
@@ -109,7 +112,7 @@ class PaymentItemCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    p.note ?? 'Không có lý do',
+                    p.note != null && p.note!.trim().isNotEmpty ? p.note! : AppLocalizations.tr(context, 'no_notes'),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 15,
@@ -118,7 +121,11 @@ class PaymentItemCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  AppFormat.currency(p.amount),
+                  AppFormat.formatWithCodeAndSymbol(
+                    p.amount, 
+                    orderCurrency, 
+                    AppFormat.getSymbol(orderCurrency)
+                  ),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 16,

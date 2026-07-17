@@ -5,6 +5,7 @@ import '../../../models/project_models.dart';
 import '../../../utils/currency_formatter.dart';
 import '../../../utils/app_format.dart';
 import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 
 class EditItemScreen extends StatefulWidget {
   final OrderItem item;
@@ -89,11 +90,11 @@ class _EditItemScreenState extends State<EditItemScreen> {
         final confirm = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Đơn vị đo mới'),
-            content: Text('Đơn vị "$unit" chưa có trong cơ sở dữ liệu. Bạn có muốn lưu lại không?'),
+            title: Text(AppLocalizations.tr(context, 'new_uom_title')),
+            content: Text(AppLocalizations.tr(context, 'new_uom_confirm').replaceAll('{unit}', unit)),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Bỏ qua')),
-              TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Lưu lại')),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.tr(context, 'skip'))),
+              TextButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.tr(context, 'save_uom_btn'))),
             ],
           ),
         );
@@ -124,7 +125,7 @@ class _EditItemScreenState extends State<EditItemScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Sửa Vật Tư'),
+        title: Text(AppLocalizations.tr(context, 'edit_item_title')),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -138,16 +139,16 @@ class _EditItemScreenState extends State<EditItemScreen> {
               TextFormField(
                 controller: _nameController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                decoration: _inputDecoration('Tên vật tư'),
+                decoration: _inputDecoration(AppLocalizations.tr(context, 'item_name_label')),
                 validator: (val) =>
-                    val == null || val.isEmpty ? 'Vui lòng nhập tên vật tư' : null,
+                    val == null || val.isEmpty ? AppLocalizations.tr(context, 'item_name_required') : null,
               ),
               const SizedBox(height: 16),
               // Variant field
               TextFormField(
                 controller: _variantController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                decoration: _inputDecoration('Variant / Biến thể (VD: Màu đỏ, size L...)'),
+                decoration: _inputDecoration(AppLocalizations.tr(context, 'variant_label')),
               ),
               const SizedBox(height: 16),
               // Quantity stepper + Unit autocomplete
@@ -178,10 +179,10 @@ class _EditItemScreenState extends State<EditItemScreen> {
                               controller: _quantityController,
                               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                               textAlign: TextAlign.center,
-                              decoration: const InputDecoration(
-                                labelText: 'Số lượng',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.tr(context, 'quantity_label'),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 8),
+                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
                               ),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
@@ -230,8 +231,8 @@ class _EditItemScreenState extends State<EditItemScreen> {
                             controller: textEditingController,
                             focusNode: focusNode,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            decoration: const InputDecoration(
-                              labelText: 'Đơn vị tính',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.tr(context, 'uom_label'),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -247,13 +248,13 @@ class _EditItemScreenState extends State<EditItemScreen> {
               TextFormField(
                 controller: _unitPriceController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                decoration: _inputDecoration('Đơn giá'),
+                decoration: _inputDecoration(AppLocalizations.tr(context, 'unit_price_label')),
                 keyboardType: TextInputType.number,
                 inputFormatters: [CurrencyInputFormatter()],
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) return 'Nhập đơn giá';
+                  if (val == null || val.trim().isEmpty) return AppLocalizations.tr(context, 'unit_price_required');
                   double p = CurrencyInputFormatter.extractDouble(val);
-                  if (p <= 0) return 'Giá > 0';
+                  if (p <= 0) return AppLocalizations.tr(context, 'price_greater_than_zero');
                   return null;
                 },
               ),
@@ -268,7 +269,7 @@ class _EditItemScreenState extends State<EditItemScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Tổng tạm tính:', style: TextStyle(fontSize: 14)),
+                    Text(AppLocalizations.tr(context, 'subtotal_label'), style: const TextStyle(fontSize: 14)),
                     Text(
                       AppFormat.currency(_subtotal),
                       style: TextStyle(
@@ -289,7 +290,7 @@ class _EditItemScreenState extends State<EditItemScreen> {
                   padding: const EdgeInsets.all(16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                child: const Text('Lưu Thay Đổi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(AppLocalizations.tr(context, 'save_changes_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ],
           ),

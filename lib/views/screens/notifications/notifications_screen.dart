@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../main.dart';
 import '../../../models/notification_models.dart';
 import '../projects/project_detail_screen.dart';
+import '../../../services/app_localizations.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -28,7 +29,7 @@ class NotificationsScreen extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Thông báo',
+          AppLocalizations.tr('notifications'),
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).cardColor,
@@ -43,7 +44,7 @@ class NotificationsScreen extends StatelessWidget {
           if (notifications.isEmpty) {
             return Center(
               child: Text(
-                'Không có thông báo nào',
+                AppLocalizations.tr('no_notifications'),
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54)),
               ),
             );

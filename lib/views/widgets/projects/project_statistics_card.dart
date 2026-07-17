@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/app_localizations.dart';
 
 class ProjectStatisticsCard extends StatelessWidget {
   final double totalSpent;
@@ -48,7 +49,7 @@ class ProjectStatisticsCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đã chi: ${AppFormat.currency(totalSpent)}',
+                    '${AppLocalizations.tr('spent')}: ${AppFormat.currency(totalSpent)}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 14,
@@ -56,7 +57,7 @@ class ProjectStatisticsCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Đang xử lý: ${AppFormat.currency(processingAmount)}',
+                    '${AppLocalizations.tr('processing')}: ${AppFormat.currency(processingAmount)}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
                       fontSize: 13,
@@ -64,7 +65,7 @@ class ProjectStatisticsCard extends StatelessWidget {
                   ),
                   if (disputedAmount > 0)
                     Text(
-                      'Thất thoát: ${AppFormat.currency(disputedAmount)}',
+                      '${AppLocalizations.tr('disputed')}: ${AppFormat.currency(disputedAmount)}',
                       style: const TextStyle(
                         color: Color(0xFFFFEBEE),
                         fontSize: 13,
@@ -77,7 +78,7 @@ class ProjectStatisticsCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'Còn: ${AppFormat.currency(remainingBudget)}',
+                    '${AppLocalizations.tr('remaining')}: ${AppFormat.currency(remainingBudget)}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 14,

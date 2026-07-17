@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../main.dart';
 import '../../../models/project_models.dart';
+import '../../../services/app_localizations.dart';
 import '../../widgets/banners/order_status_banner.dart';
 import '../../widgets/banners/snackbar_banner.dart';
 import 'create_payment_screen.dart';
@@ -49,33 +50,33 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   void _showStatusConfirmDialog(Order order, OrderStatus newStatus) {
     if (newStatus == OrderStatus.completed && order.paymentStatus != PaymentStatus.completed) {
       showDialog(context: context, builder: (c) => AlertDialog(
-        title: const Text('Cảnh báo'),
-        content: const Text('Đơn hàng chưa thanh toán đủ. Bạn có chắc chắn muốn đánh dấu hoàn tất?'),
+        title: Text(AppLocalizations.tr('warning')),
+        content: Text(AppLocalizations.tr('incomplete_payment_warn')),
         actions: [
-           TextButton(onPressed: () => Navigator.pop(c), child: const Text('Hủy')),
-           TextButton(onPressed: () { Navigator.pop(c); _updateStatus(order, newStatus); }, child: const Text('Đồng ý')),
+           TextButton(onPressed: () => Navigator.pop(c), child: Text(AppLocalizations.tr('cancel'))),
+           TextButton(onPressed: () { Navigator.pop(c); _updateStatus(order, newStatus); }, child: Text(AppLocalizations.tr('agree'))),
         ]
       ));
     } else if (newStatus == OrderStatus.cancelled && order.paymentStatus != PaymentStatus.notStarted && order.paymentStatus != PaymentStatus.cancelled) {
       showDialog(context: context, builder: (c) => AlertDialog(
-        title: const Text('Hủy đơn hàng'),
-        content: const Text('Đơn hàng này đã có thanh toán. Bạn có muốn tạo giao dịch hoàn tiền (Refund) không?'),
+        title: Text(AppLocalizations.tr('warning')),
+        content: Text(AppLocalizations.tr('cancel_order_refund_prompt')),
         actions: [
-           TextButton(onPressed: () { Navigator.pop(c); _updateStatus(order, newStatus); }, child: const Text('Không')),
+           TextButton(onPressed: () { Navigator.pop(c); _updateStatus(order, newStatus); }, child: Text(AppLocalizations.tr('no'))),
            TextButton(onPressed: () { 
              Navigator.pop(c); 
              _updateStatus(order, newStatus); 
              Navigator.push(context, MaterialPageRoute(builder: (_) => CreatePaymentScreen(orderId: order.id)));
-           }, child: const Text('Có, tạo Refund')),
+           }, child: Text(AppLocalizations.tr('yes_refund'))),
         ]
       ));
     } else {
       showDialog(context: context, builder: (c) => AlertDialog(
-        title: const Text('Xác nhận'),
-        content: Text('Bạn có chắc chắn muốn chuyển trạng thái thành ${orderStatusToString(newStatus)}?'),
+        title: Text(AppLocalizations.tr('confirm')),
+        content: Text('${AppLocalizations.tr('order_status_update_confirm')} (${orderStatusToString(newStatus)})?'),
         actions: [
-           TextButton(onPressed: () => Navigator.pop(c), child: const Text('Hủy')),
-           TextButton(onPressed: () { Navigator.pop(c); _updateStatus(order, newStatus); }, child: const Text('Đồng ý')),
+           TextButton(onPressed: () => Navigator.pop(c), child: Text(AppLocalizations.tr('cancel'))),
+           TextButton(onPressed: () { Navigator.pop(c); _updateStatus(order, newStatus); }, child: Text(AppLocalizations.tr('agree'))),
         ]
       ));
     }
@@ -86,8 +87,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (mounted) {
       TopBanner.show(
         context,
-        'Đã cập nhật trạng thái đơn hàng',
-        actionLabel: 'Hoàn tác',
+        AppLocalizations.tr('update_status_success'),
+        actionLabel: AppLocalizations.tr('undo'),
         onAction: () async {
           final latestIndex = projectController.orders.indexWhere((o) => o.id == updatedOrder.id);
           if (latestIndex != -1) {
@@ -107,8 +108,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (mounted) {
       TopBanner.show(
         context,
-        'Đã cập nhật trạng thái đơn hàng',
-        actionLabel: 'Hoàn tác',
+        AppLocalizations.tr('update_status_success'),
+        actionLabel: AppLocalizations.tr('undo'),
         onAction: () async {
           final latestIndex = projectController.orders.indexWhere((o) => o.id == order.id);
           if (latestIndex != -1) {
@@ -133,12 +134,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         backgroundColor: Colors.black87,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text('Lỗi'),
+          title: Text(AppLocalizations.tr('error')),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
-            'Không tìm thấy đơn hàng',
-            style: TextStyle(color: Colors.black87),
+            AppLocalizations.tr('no_orders_found_err'),
+            style: const TextStyle(color: Colors.black87),
           ),
         ),
       );
@@ -168,11 +169,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: const Text('Cảnh báo'),
-                      content: const Text('Đơn hàng này đã hoàn tất hoặc bạn không có đủ quyền hạn. Bạn có chắc chắn muốn sửa không?'),
+                      title: Text(AppLocalizations.tr('warning')),
+                      content: Text(AppLocalizations.tr('order_completed_edit_warn')),
                       actions: [
-                        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
-                        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sửa', style: TextStyle(color: Colors.orange))),
+                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.tr('cancel'))),
+                        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.tr('edit'), style: const TextStyle(color: Colors.orange))),
                       ],
                     ),
                   );
@@ -186,18 +187,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: Text(showWarning ? 'Cảnh báo: Xóa đơn hàng đang xử lý?' : 'Xóa đơn hàng?'),
+                    title: Text(showWarning ? AppLocalizations.tr('delete_order_warning_title') : AppLocalizations.tr('delete')),
                     content: Text(showWarning 
-                        ? 'Đơn hàng này đang hoặc đã được xử lý (có giao dịch hoặc đã bắt đầu). Việc xóa có thể gây sai lệch dữ liệu. Bạn có chắc chắn?'
-                        : 'Bạn có chắc chắn muốn xóa đơn hàng này?'),
+                        ? AppLocalizations.tr('delete_order_warning_content')
+                        : AppLocalizations.tr('delete_order_confirm')),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Hủy'),
+                        child: Text(AppLocalizations.tr('cancel')),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Xóa', style: TextStyle(color: Colors.red)),
+                        child: Text(AppLocalizations.tr('delete'), style: const TextStyle(color: Colors.red)),
                       ),
                     ],
                   ),
@@ -220,7 +221,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           (p) => p.id == order.projectId,
                           orElse: () => Project(
                             id: '',
-                            name: 'Dự án',
+                            name: AppLocalizations.tr('project'),
                             budget: 0,
                             startDate: DateTime.now(),
                             endDate: DateTime.now(),
@@ -229,7 +230,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         return Breadcrumb(
                           items: [
                             BreadcrumbItem(
-                              label: 'Dự án',
+                              label: AppLocalizations.tr('project'),
                               onTap: () => Navigator.popUntil(context, (route) => route.isFirst),
                             ),
                             BreadcrumbItem(

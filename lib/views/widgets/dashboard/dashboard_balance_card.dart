@@ -3,13 +3,14 @@ import 'dart:ui';
 import '../../../main.dart';
 import '../../screens/notifications/notifications_screen.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/app_localizations.dart';
 
 class DashboardBalanceCard extends StatelessWidget {
   final double totalSpent;
   final double totalBudget;
   final double disputedAmount;
 
-  DashboardBalanceCard({
+  const DashboardBalanceCard({
     super.key,
     required this.totalSpent,
     required this.totalBudget,
@@ -48,7 +49,7 @@ class DashboardBalanceCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Xin chào,',
+                AppLocalizations.tr('hello'),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 18,
@@ -107,7 +108,7 @@ class DashboardBalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Text(
-            'Tổng chi tiêu mọi dự án',
+            AppLocalizations.tr('total_spent_all_projects'),
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8), fontSize: 14),
           ),
           const SizedBox(height: 6),
@@ -137,7 +138,7 @@ class DashboardBalanceCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '+ ${AppFormat.currency(disputedAmount)} đang treo/tranh chấp',
+                    AppLocalizations.tr('pending_disputed').replaceAll('{amount}', AppFormat.currency(disputedAmount)),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 13,
@@ -153,7 +154,7 @@ class DashboardBalanceCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'trên tổng quỹ ${AppFormat.currency(totalBudget)}',
+                AppLocalizations.tr('out_of_budget').replaceAll('{total}', AppFormat.currency(totalBudget)),
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8), fontSize: 13),
               ),
               if (totalBudget > 0)

@@ -10,6 +10,7 @@ import '../../widgets/cards/bento_card.dart';
 import '../../../utils/ui_helpers.dart';
 import '../../widgets/banners/snackbar_banner.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/app_localizations.dart';
 
 class CreatePaymentScreen extends StatefulWidget {
   final String orderId;
@@ -82,7 +83,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
     if (_formKey.currentState!.validate() && _selectedOrder != null) {
       double amount = CurrencyInputFormatter.extractDouble(_amountController.text.trim());
       if (amount <= 0) {
-        AppUI.showToast(context, 'Số tiền phải lớn hơn 0', type: ToastType.error);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'amount_must_be_greater_than_zero'), type: ToastType.error);
         return;
       }
 
@@ -93,14 +94,14 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
       
       if (amount > remaining && remaining >= 0) {
         showDialog(context: context, builder: (c) => AlertDialog(
-          title: const Text('Thanh toán vượt mức'),
-          content: Text('Số tiền thanh toán vượt quá số tiền còn nợ (${AppFormat.currency(remaining)}). Bạn có chắc chắn muốn lưu?'),
+          title: Text(AppLocalizations.tr(context, 'overpayment_title')),
+          content: Text(AppLocalizations.tr(context, 'overpayment_confirm').replaceAll('{remaining}', AppFormat.currency(remaining))),
           actions: [
-             TextButton(onPressed: () => Navigator.pop(c), child: const Text('Hủy')),
+             TextButton(onPressed: () => Navigator.pop(c), child: Text(AppLocalizations.tr(context, 'cancel'))),
              TextButton(onPressed: () { 
                Navigator.pop(c);
                _executeSavePayment(amount);
-             }, child: const Text('Đồng ý')),
+             }, child: Text(AppLocalizations.tr(context, 'agree'))),
           ]
         ));
       } else {
@@ -123,7 +124,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
     projectController.addPayment(newPayment);
     if (context.mounted) {
       Navigator.pop(context);
-      TopBanner.show(context, 'Thanh toán thành công');
+      TopBanner.show(context, AppLocalizations.tr(context, 'payment_successful_toast'));
     }
   }
 
@@ -168,7 +169,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Thêm Thanh Toán',
+                  AppLocalizations.tr(context, 'add_payment_title'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 20,
@@ -190,7 +191,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                 child: Column(
                   children: [
                     BentoCard(
-                      title: 'Đơn hàng thanh toán',
+                      title: AppLocalizations.tr(context, 'payment_order_section'),
                       icon: Icons.shopping_cart_checkout_outlined,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -199,7 +200,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                             value: _selectedOrder,
                             dropdownColor: Theme.of(context).dividerColor,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            decoration: _inputDecoration('Chọn đơn hàng'),
+                            decoration: _inputDecoration(AppLocalizations.tr(context, 'select_order_label')),
                             items: _unpaidOrders
                                 .map(
                                   (o) => DropdownMenuItem<Order>(
@@ -220,7 +221,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                               }
                             },
                             validator: (val) =>
-                                val == null ? 'Vui lòng chọn đơn hàng' : null,
+                                val == null ? AppLocalizations.tr(context, 'select_order_required') : null,
                           ),
                           const SizedBox(height: 16),
                           Container(
@@ -233,7 +234,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Số tiền thanh toán',
+                                  AppLocalizations.tr(context, 'payment_amount_label'),
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.primary, 
                                     fontSize: 15, 
@@ -256,7 +257,9 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                       border: InputBorder.none,
                                       isDense: true,
                                       contentPadding: EdgeInsets.zero,
-                                      suffixText: appConfig.currencyCode == 'USD' ? '\$' : 'đ',
+                                      suffixText: _selectedOrder != null
+                                          ? AppFormat.getSymbol(_selectedOrder!.currency)
+                                          : appConfig.currencySymbol,
                                       suffixStyle: TextStyle(
                                         color: Theme.of(context).colorScheme.primary,
                                         fontSize: 20,
@@ -264,9 +267,9 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                       ),
                                     ),
                                     validator: (val) {
-                                      if (val == null || val.trim().isEmpty) return 'Bắt buộc nhập số tiền';
+                                      if (val == null || val.trim().isEmpty) return AppLocalizations.tr(context, 'payment_amount_required');
                                       double? amount = double.tryParse(val.trim());
-                                      if (amount == null || amount <= 0) return 'Số tiền không hợp lệ';
+                                      if (amount == null || amount <= 0) return AppLocalizations.tr(context, 'invalid_amount_error');
                                       return null;
                                     },
                                   ),
@@ -278,7 +281,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                       ),
                     ),
                     BentoCard(
-                      title: 'Thông tin giao dịch',
+                      title: AppLocalizations.tr(context, 'transaction_info_section'),
                       icon: Icons.receipt_long_outlined,
                       child: Column(
                         children: [
@@ -289,7 +292,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                   value: _method,
                                   dropdownColor: Theme.of(context).dividerColor,
                                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                                  decoration: _inputDecoration('Phương thức'),
+                                  decoration: _inputDecoration(AppLocalizations.tr(context, 'payment_method_label')),
                                   items: PaymentMethod.values
                                       .map(
                                         (m) => DropdownMenuItem(
@@ -309,7 +312,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                   value: _status,
                                   dropdownColor: Theme.of(context).dividerColor,
                                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                                  decoration: _inputDecoration('Trạng thái mới'),
+                                  decoration: _inputDecoration(AppLocalizations.tr(context, 'new_status_label')),
                                   items: getValidNextPaymentStatuses(PaymentStatus.notStarted, orderStatus: _selectedOrder?.orderStatus)
                                       .map(
                                         (s) => DropdownMenuItem(
@@ -329,16 +332,16 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                           TextFormField(
                             controller: _transactionIdController,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            decoration: _inputDecoration('Mã giao dịch (Tùy chọn)'),
+                            decoration: _inputDecoration(AppLocalizations.tr(context, 'transaction_id_optional_label')),
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
                             controller: _noteController,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            decoration: _inputDecoration('Lý do chi'),
+                            decoration: _inputDecoration(AppLocalizations.tr(context, 'disbursement_reason_label')),
                             maxLines: 2,
                             validator: (val) => val == null || val.trim().isEmpty
-                                ? 'Bắt buộc nhập lý do chi'
+                                ? AppLocalizations.tr(context, 'disbursement_reason_required')
                                 : null,
                           ),
                           const SizedBox(height: 16),
@@ -353,7 +356,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                 vertical: 4,
                               ),
                               title: Text(
-                                'Ngày giao dịch',
+                                AppLocalizations.tr(context, 'transaction_date_label'),
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
                               ),
                               subtitle: Text(
@@ -412,7 +415,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                   foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                child: const Text('Thanh Toán', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(AppLocalizations.tr(context, 'pay_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
           ),

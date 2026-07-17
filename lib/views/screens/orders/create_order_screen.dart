@@ -10,6 +10,9 @@ import '../../widgets/orders/forms/order_financial_form.dart';
 import '../../widgets/cards/bento_card.dart';
 import '../../../utils/ui_helpers.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/currency_service.dart';
+import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 
 class CreateOrderScreen extends StatefulWidget {
   final String projectId;
@@ -36,6 +39,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
   double _goodsTotal = 0;
   double _totalAmount = 0;
+  String _selectedCurrency = appConfig.currencyCode;
 
   @override
   void initState() {
@@ -105,7 +109,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
     if (_formKey.currentState!.validate()) {
       if (_items.isEmpty ||
           _items.any((i) => i.nameController.text.trim().isEmpty)) {
-        AppUI.showToast(context, 'Vui lòng nhập đầy đủ tên sản phẩm', type: ToastType.warning);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'enter_all_product_names'), type: ToastType.warning);
         return;
       }
 
@@ -119,16 +123,16 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       double vatAmount = goods * vatPercent / 100;
 
       if (vatPercent < 0 || vatPercent > 100) {
-        AppUI.showToast(context, 'VAT phải nằm trong khoảng từ 0% đến 100%', type: ToastType.error);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'vat_range_error'), type: ToastType.error);
         return;
       }
 
       if (goods + vatAmount + shipping - discount < 0) {
-        AppUI.showToast(context, 'Tổng tiền không được nhỏ hơn 0!', type: ToastType.error);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'total_cannot_be_less_than_zero'), type: ToastType.error);
         return;
       }
 
-      final creatorName = 'Quản trị viên';
+      final creatorName = AppLocalizations.tr(context, 'admin_role');
       final project = projectController.projects.firstWhere(
         (p) => p.id == widget.projectId,
       );
@@ -137,34 +141,40 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       final orders = projectController.getOrdersForProject(project.id);
       final spent = orders
           .where((o) => projectController.isOrderValidSpent(o))
-          .fold(0.0, (sum, o) => sum + o.totalAmount);
+          .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
       final processing = orders
           .where((o) => projectController.isOrderProcessing(o))
-          .fold(0.0, (sum, o) => sum + o.totalAmount);
+          .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
       final disputed = orders
           .where((o) => projectController.isOrderDisputed(o))
-          .fold(0.0, (sum, o) => sum + o.totalAmount);
+          .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
       final remaining = project.budget - (spent + processing + disputed);
 
-      if (_totalAmount > remaining) {
+      final orderRate = appConfig.getRate(_selectedCurrency);
+      final defaultRate = appConfig.getRate(appConfig.currencyCode);
+      final totalAmountInDefault = _totalAmount * (defaultRate / orderRate);
+
+      if (totalAmountInDefault > remaining) {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
             title: Text(
-              'Vượt ngân sách',
+              AppLocalizations.tr(context, 'out_of_budget_title'),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.error,
                 fontWeight: FontWeight.bold,
               ),
             ),
             content: Text(
-              'Đơn hàng này (${AppFormat.currency(_totalAmount)}) sẽ làm vượt ngân sách còn lại (${AppFormat.currency(remaining)}). Bạn có chắc chắn muốn tiếp tục?',
+              AppLocalizations.tr(context, 'out_of_budget_confirm')
+                  .replaceAll('{orderAmount}', AppFormat.formatDual(_totalAmount, _selectedCurrency, orderRate))
+                  .replaceAll('{remainingBudget}', AppFormat.currency(remaining)),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  'Hủy',
+                  AppLocalizations.tr(context, 'cancel'),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 ),
               ),
@@ -174,7 +184,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   _executeSaveOrder(creatorName, role);
                 },
                 child: Text(
-                  'Đồng ý',
+                  AppLocalizations.tr(context, 'agree'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                     fontWeight: FontWeight.bold,
@@ -203,6 +213,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       paymentStatus: PaymentStatus.notStarted,
       goodsTotal: _goodsTotal.toDouble(),
       calculatedTotal: _totalAmount,
+      currency: _selectedCurrency,
+      exchangeRate: appConfig.getRate(_selectedCurrency),
       expenses: [
         OrderExpense(name: 'VAT', value: double.tryParse(_vatPercentController.text) ?? 0.0, isPercentage: true, operant: '+'),
         OrderExpense(name: 'Shipping', value: double.tryParse(_shippingController.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0.0, isPercentage: false, operant: '+'),
@@ -253,7 +265,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Tạo Order Mới',
+                  AppLocalizations.tr(context, 'create_new_order_title'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 20,
@@ -275,17 +287,61 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 child: Column(
                   children: [
                     BentoCard(
-                      title: 'Thông tin chung',
+                      title: AppLocalizations.tr(context, 'general_info_section'),
                       icon: Icons.info_outline,
-                      child: OrderGeneralInfoForm(
-                        nameController: _nameController,
-                        supplierController: _supplierController,
-                        goodsTypeController: _goodsTypeController,
-                        noteController: _noteController,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          OrderGeneralInfoForm(
+                            nameController: _nameController,
+                            supplierController: _supplierController,
+                            goodsTypeController: _goodsTypeController,
+                            noteController: _noteController,
+                          ),
+                          const SizedBox(height: 16),
+                          DropdownButtonFormField<String>(
+                            value: _selectedCurrency,
+                            dropdownColor: Theme.of(context).cardColor,
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.tr(context, 'order_currency_label'),
+                              labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5), fontSize: 14),
+                              filled: true,
+                              fillColor: Theme.of(context).dividerColor,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                              ),
+                            ),
+                            items: CurrencyService.currencySymbols.keys.map((code) {
+                              final symbol = CurrencyService.currencySymbols[code]!;
+                              return DropdownMenuItem<String>(
+                                value: code,
+                                child: Text('$code ($symbol)'),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() {
+                                  _selectedCurrency = val;
+                                });
+                                _calculateTotal();
+                              }
+                            },
+                          ),
+                        ],
                       ),
                     ),
                     BentoCard(
-                      title: 'Ngày mua',
+                      title: AppLocalizations.tr(context, 'order_date_section'),
                       icon: Icons.calendar_month_outlined,
                       child: OrderDatePicker(
                         orderDate: _orderDate,
@@ -297,7 +353,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                       ),
                     ),
                     BentoCard(
-                      title: 'Giỏ hàng (Vật tư)',
+                      title: AppLocalizations.tr(context, 'cart_items_section'),
                       icon: Icons.shopping_bag_outlined,
                       child: CreateItemList(
                         items: _items,
@@ -306,13 +362,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                       ),
                     ),
                     BentoCard(
-                      title: 'Chi phí phát sinh',
+                      title: AppLocalizations.tr(context, 'additional_expenses_section'),
                       icon: Icons.receipt_long_outlined,
                       child: OrderFinancialForm(
                         vatPercentController: _vatPercentController,
                         shippingController: _shippingController,
                         discountController: _discountController,
                         goodsTotal: _goodsTotal,
+                        currency: _selectedCurrency,
                       ),
                     ),
                   ],
@@ -333,11 +390,15 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Tổng tiền',
+                      AppLocalizations.tr(context, 'total_amount_label'),
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 16),
                     ),
                     Text(
-                      AppFormat.currency(_totalAmount),
+                      AppFormat.formatWithCodeAndSymbol(
+                        _totalAmount, 
+                        _selectedCurrency, 
+                        AppFormat.getSymbol(_selectedCurrency)
+                      ),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontSize: 20,
@@ -357,7 +418,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                       foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    child: const Text('Lưu Đơn Hàng', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    child: Text(AppLocalizations.tr(context, 'save_order_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],

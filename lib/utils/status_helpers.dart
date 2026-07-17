@@ -1,53 +1,67 @@
 import '../models/project_models.dart';
+import '../services/app_localizations.dart';
+
+String projectStatusToString(ProjectStatus status) {
+  switch (status) {
+    case ProjectStatus.planned:
+      return AppLocalizations.tr('project_status_planned');
+    case ProjectStatus.inProgress:
+      return AppLocalizations.tr('project_status_in_progress');
+    case ProjectStatus.completed:
+      return AppLocalizations.tr('project_status_completed');
+    case ProjectStatus.cancelled:
+      return AppLocalizations.tr('project_status_cancelled');
+  }
+}
 
 String orderStatusToString(OrderStatus status) {
   switch (status) {
     case OrderStatus.notStarted:
-      return 'Chưa bắt đầu';
+      return AppLocalizations.tr('status_not_started');
     case OrderStatus.processing:
-      return 'Đang xử lý';
+      return AppLocalizations.tr('status_processing');
     case OrderStatus.shipping:
-      return 'Đang giao hàng';
+      return AppLocalizations.tr('status_shipping');
     case OrderStatus.completed:
-      return 'Hoàn tất';
+      return AppLocalizations.tr('status_completed');
     case OrderStatus.cancelled:
-      return 'Đã hủy';
+      return AppLocalizations.tr('status_cancelled');
     case OrderStatus.failed:
-      return 'Thất bại';
+      return AppLocalizations.tr('status_failed');
     case OrderStatus.resolving:
-      return 'Đang xử lý sự cố';
+      return AppLocalizations.tr('status_resolving');
   }
 }
 
 String paymentStatusToString(PaymentStatus status) {
   switch (status) {
     case PaymentStatus.notStarted:
-      return 'Chưa bắt đầu';
+      return AppLocalizations.tr('status_not_started');
     case PaymentStatus.inProgress:
-      return 'Đang xử lý';
+      return AppLocalizations.tr('status_processing');
     case PaymentStatus.completed:
-      return 'Hoàn tất';
+      return AppLocalizations.tr('status_completed');
     case PaymentStatus.cancelled:
-      return 'Đã hủy';
+      return AppLocalizations.tr('status_cancelled');
     case PaymentStatus.failed:
-      return 'Thất bại';
+      return AppLocalizations.tr('status_failed');
     case PaymentStatus.resolving:
-      return 'Đang xử lý sự cố';
+      return AppLocalizations.tr('status_resolving');
   }
 }
 
 String paymentMethodToString(PaymentMethod method) {
   switch (method) {
     case PaymentMethod.bankTransfer:
-      return 'Chuyển khoản';
+      return AppLocalizations.tr('pay_method_bank_transfer');
     case PaymentMethod.cash:
-      return 'Tiền mặt';
+      return AppLocalizations.tr('pay_method_cash');
     case PaymentMethod.eWallet:
-      return 'Ví điện tử';
+      return AppLocalizations.tr('pay_method_e_wallet');
     case PaymentMethod.creditCard:
-      return 'Thẻ tín dụng';
+      return AppLocalizations.tr('pay_method_credit_card');
     case PaymentMethod.other:
-      return 'Khác';
+      return AppLocalizations.tr('pay_method_other');
   }
 }
 

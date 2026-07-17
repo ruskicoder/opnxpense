@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../models/project_models.dart';
 import '../../../../utils/status_helpers.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderStatusDropdowns extends StatelessWidget {
   final Order order;
@@ -37,7 +38,7 @@ class OrderStatusDropdowns extends StatelessWidget {
           dropdownColor: Theme.of(context).cardColor,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
           decoration: InputDecoration(
-            labelText: 'Trạng thái Đơn hàng',
+            labelText: AppLocalizations.tr(context, 'order_status'),
             labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
             filled: true,
             fillColor: Theme.of(context).dividerColor,
@@ -74,7 +75,7 @@ class OrderStatusDropdowns extends StatelessWidget {
             controller: failedReasonController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
             decoration: InputDecoration(
-              labelText: 'Lý do thất bại (bắt buộc)',
+              labelText: AppLocalizations.tr(context, 'failed_reason_label'),
               labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
               filled: true,
               fillColor: Theme.of(context).dividerColor,
@@ -94,7 +95,7 @@ class OrderStatusDropdowns extends StatelessWidget {
             validator: (value) {
               if (showFailureFields) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Vui lòng nhập lý do thất bại';
+                  return AppLocalizations.tr(context, 'failed_reason_required');
                 }
               }
               return null;
@@ -105,7 +106,7 @@ class OrderStatusDropdowns extends StatelessWidget {
             controller: resolutionTaskController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
             decoration: InputDecoration(
-              labelText: 'Cách xử lý sự cố (bắt buộc khi Hoàn tất/Hủy)',
+              labelText: AppLocalizations.tr(context, 'resolution_task_label'),
               labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
               filled: true,
               fillColor: Theme.of(context).dividerColor,
@@ -125,7 +126,7 @@ class OrderStatusDropdowns extends StatelessWidget {
             validator: (value) {
               if (showFailureFields) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Vui lòng nhập cách xử lý sự cố';
+                  return AppLocalizations.tr(context, 'resolution_task_required');
                 }
               }
               return null;
@@ -134,7 +135,7 @@ class OrderStatusDropdowns extends StatelessWidget {
           const SizedBox(height: 16),
           SwitchListTile(
             title: Text(
-              'Nghi ngờ Scam',
+              AppLocalizations.tr(context, 'suspected_scam_label'),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.bold,

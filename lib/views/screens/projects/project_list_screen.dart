@@ -5,6 +5,7 @@ import '../../widgets/cards/project_list_item_card.dart';
 import '../../widgets/projects/modals/project_filter_bottom_sheet.dart';
 import '../../widgets/banners/snackbar_banner.dart';
 import 'project_detail_screen.dart';
+import '../../../services/app_localizations.dart';
 
 class ProjectListScreen extends StatefulWidget {
   const ProjectListScreen({super.key});
@@ -80,7 +81,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
             children: [
               const SizedBox(height: 16),
               Text(
-                'Dự án',
+                AppLocalizations.tr('projects_list'),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 28,
@@ -100,7 +101,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                 child: TextField(
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                   decoration: InputDecoration(
-                    hintText: 'Tìm dự án...',
+                    hintText: AppLocalizations.tr('search_project'),
                     hintStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
                     prefixIcon: Icon(Icons.search_rounded, color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
                     border: InputBorder.none,
@@ -120,7 +121,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${_filteredProjects.length} Dự án',
+                    '${_filteredProjects.length} ${AppLocalizations.tr('project')}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -161,7 +162,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                           Icon(Icons.filter_list, size: 18, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                           SizedBox(width: 8),
                           Text(
-                            'Lọc & Sắp xếp',
+                            AppLocalizations.tr('filter_sort'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -188,7 +189,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                             SizedBox(height: 100),
                             Center(
                               child: Text(
-                                'Không tìm thấy dự án nào',
+                                AppLocalizations.tr('no_projects'),
                                 style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 16),
                               ),
                             ),
@@ -208,22 +209,22 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                                 .where(
                                   (o) => projectController.isOrderValidSpent(o),
                                 )
-                                .fold(0.0, (sum, o) => sum + o.totalAmount);
+                                .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
                             final processing = orders
                                 .where(
                                   (o) => projectController.isOrderProcessing(o),
                                 )
-                                .fold(0.0, (sum, o) => sum + o.totalAmount);
+                                .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
                             final disputed = orders
                                 .where(
                                   (o) => projectController.isOrderDisputed(o),
                                 )
-                                .fold(0.0, (sum, o) => sum + o.totalAmount);
+                                .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
                             final failed = orders
                                 .where(
                                   (o) => o.paymentStatus == PaymentStatus.failed || o.orderStatus == OrderStatus.failed,
                                 )
-                                .fold(0.0, (sum, o) => sum + o.totalAmount);
+                                .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
                             return ProjectListItemCard(
                               project: project,
                               orderCount: orders.length,
@@ -244,16 +245,16 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                                   context: context,
                                   builder: (context) => AlertDialog(
                                     backgroundColor: Theme.of(context).cardColor,
-                                    title: Text('Xóa dự án?', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                                    content: Text('Bạn có chắc chắn muốn xóa dự án này cùng toàn bộ đơn hàng bên trong?', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                                    title: Text(AppLocalizations.tr('delete_project'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                                    content: Text(AppLocalizations.tr('delete_project_confirm'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                                     actions: [
                                       TextButton(
                                         onPressed: () => Navigator.pop(context, false),
-                                        child: Text('Hủy', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                                        child: Text(AppLocalizations.tr('cancel'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                                       ),
                                       TextButton(
                                         onPressed: () => Navigator.pop(context, true),
-                                        child: Text('Xóa', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                                        child: Text(AppLocalizations.tr('delete'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
                                       ),
                                     ],
                                   ),
@@ -261,7 +262,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                                 if (confirm == true) {
                                   await projectController.deleteProject(project.id);
                                   if (context.mounted) {
-                                    TopBanner.show(context, 'Đã xóa dự án thành công');
+                                    TopBanner.show(context, AppLocalizations.tr('project_deleted'));
                                   }
                                 }
                               } : null,

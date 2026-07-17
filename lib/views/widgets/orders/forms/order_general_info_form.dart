@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderGeneralInfoForm extends StatelessWidget {
   final TextEditingController nameController;
@@ -44,28 +45,28 @@ class OrderGeneralInfoForm extends StatelessWidget {
         TextFormField(
           controller: nameController,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
-          decoration: _inputDecoration(context, 'Mã lô / tên order').copyWith(
-            hintText: 'VD: E02',
+          decoration: _inputDecoration(context, AppLocalizations.tr(context, 'order_code_name_label')).copyWith(
+            hintText: AppLocalizations.tr(context, 'order_code_hint'),
             hintStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5)),
           ),
-          validator: (val) => val == null || val.isEmpty ? 'Bắt buộc' : null,
+          validator: (val) => val == null || val.isEmpty ? AppLocalizations.tr(context, 'required_err') : null,
         ),
         const SizedBox(height: 16),
         TextFormField(
           controller: supplierController,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
-          decoration: _inputDecoration(context, 'Nền tảng / nơi mua').copyWith(
-            hintText: 'Shopee, Fiverr...',
+          decoration: _inputDecoration(context, AppLocalizations.tr(context, 'platform_place_label')).copyWith(
+            hintText: AppLocalizations.tr(context, 'platform_place_hint'),
             hintStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5)),
           ),
-          validator: (val) => val == null || val.isEmpty ? 'Bắt buộc' : null,
+          validator: (val) => val == null || val.isEmpty ? AppLocalizations.tr(context, 'required_err') : null,
         ),
         const SizedBox(height: 16),
         TextFormField(
           controller: goodsTypeController,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
-          decoration: _inputDecoration(context, 'Loại vật tư').copyWith(
-            hintText: 'VD: Thiết bị hàn',
+          decoration: _inputDecoration(context, AppLocalizations.tr(context, 'goods_type_label')).copyWith(
+            hintText: AppLocalizations.tr(context, 'goods_type_hint'),
             hintStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5)),
           ),
         ),
@@ -73,7 +74,7 @@ class OrderGeneralInfoForm extends StatelessWidget {
         TextFormField(
           controller: noteController,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
-          decoration: _inputDecoration(context, 'Ghi chú (tuỳ chọn)'),
+          decoration: _inputDecoration(context, AppLocalizations.tr(context, 'notes_optional_label')),
           maxLines: 2,
         ),
       ],

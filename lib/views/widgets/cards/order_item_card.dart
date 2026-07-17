@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../models/project_models.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/app_localizations.dart';
 
 class OrderItemCard extends StatelessWidget {
   final OrderItem item;
+  final String orderCurrency;
   final bool isSelected;
   final ValueChanged<bool?>? onSelectChanged;
   final VoidCallback? onEdit;
@@ -12,6 +14,7 @@ class OrderItemCard extends StatelessWidget {
   const OrderItemCard({
     super.key,
     required this.item,
+    required this.orderCurrency,
     this.isSelected = false,
     this.onSelectChanged,
     this.onEdit,
@@ -60,7 +63,7 @@ class OrderItemCard extends StatelessWidget {
                 if (item.variant != null && item.variant!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Biến thể: ${item.variant}',
+                    '${AppLocalizations.tr('variant')}: ${item.variant}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
                       fontSize: 12,
@@ -70,12 +73,16 @@ class OrderItemCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 4),
                 Text(
-                  'Số lượng: ${item.quantity} ${item.unit}',
+                  '${AppLocalizations.tr('quantity')}: ${item.quantity} ${item.unit}',
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54), fontSize: 13),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppFormat.currency(item.totalPrice),
+                  AppFormat.formatWithCodeAndSymbol(
+                    item.totalPrice, 
+                    orderCurrency, 
+                    AppFormat.getSymbol(orderCurrency)
+                  ),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 15,

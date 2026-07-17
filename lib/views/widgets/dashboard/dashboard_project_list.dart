@@ -4,9 +4,10 @@ import '../../../../models/project_models.dart';
 import '../../widgets/project_icon.dart';
 import '../../screens/projects/project_detail_screen.dart';
 import '../../../utils/app_format.dart';
+import '../../../../services/app_localizations.dart';
 
 class DashboardProjectList extends StatelessWidget {
-  DashboardProjectList({super.key});
+  const DashboardProjectList({super.key});
 
   
 
@@ -17,7 +18,7 @@ class DashboardProjectList extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 32),
         child: Center(
           child: Text(
-            'Chưa có dự án nào',
+            AppLocalizations.tr('no_projects_yet'),
             style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
           ),
         ),
@@ -50,13 +51,13 @@ class DashboardProjectList extends StatelessWidget {
     var orders = projectController.getOrdersForProject(project.id);
     double spent = orders
         .where((o) => projectController.isOrderValidSpent(o))
-        .fold(0.0, (sum, o) => sum + o.totalAmount);
+        .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
     double processing = orders
         .where((o) => projectController.isOrderProcessing(o))
-        .fold(0.0, (sum, o) => sum + o.totalAmount);
+        .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
     double disputed = orders
         .where((o) => projectController.isOrderDisputed(o))
-        .fold(0.0, (sum, o) => sum + o.totalAmount);
+        .fold(0.0, (sum, o) => sum + projectController.getOrderAmountInDefaultCurrency(o));
     double remaining = project.budget - (spent + processing + disputed);
     double progress = project.budget > 0
         ? ((spent + processing + disputed) / project.budget).clamp(0.0, 1.0)
@@ -68,21 +69,21 @@ class DashboardProjectList extends StatelessWidget {
         project.status == ProjectStatus.completed ||
         project.status == ProjectStatus.cancelled;
 
-    String badgeText = 'Hoạt động';
+    String badgeText = AppLocalizations.tr('active');
     Color badgeBgColor = Theme.of(context).colorScheme.primary.withValues(alpha: 0.1);
 
     Color badgeTextColor = Theme.of(context).colorScheme.primary;
 
     if (isClosed) {
-      badgeText = 'Đã đóng';
+      badgeText = AppLocalizations.tr('closed');
       badgeBgColor = Theme.of(context).dividerColor;
       badgeTextColor = (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5);
     } else if (isOverBudget) {
-      badgeText = 'Vượt quỹ';
+      badgeText = AppLocalizations.tr('over_budget');
       badgeBgColor = Theme.of(context).colorScheme.error.withValues(alpha: 0.1);
       badgeTextColor = Theme.of(context).colorScheme.error;
     } else if (isAlmostOverBudget) {
-      badgeText = 'Sắp hết quỹ';
+      badgeText = AppLocalizations.tr('almost_over_budget');
       badgeBgColor = const Color(0xFFF59E0B).withValues(alpha: 0.1);
       badgeTextColor = const Color(0xFFF59E0B);
     }
@@ -145,7 +146,9 @@ class DashboardProjectList extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${orders.length} order · Ngân sách ${project.description?.isNotEmpty == true ? project.description : 'cá nhân'}',
+            AppLocalizations.tr('project_order_count_desc')
+                .replaceAll('{count}', orders.length.toString())
+                .replaceAll('{desc}', project.description?.isNotEmpty == true ? project.description! : AppLocalizations.tr('personal')),
             style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5), fontSize: 13),
           ),
           const SizedBox(height: 16),
@@ -171,14 +174,14 @@ class DashboardProjectList extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Đã chi: ${AppFormat.currency(spent)}',
+                    '${AppLocalizations.tr('spent')}: ${AppFormat.currency(spent)}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 13,
                     ),
                   ),
                   Text(
-                    'Đang xử lý: ${AppFormat.currency(processing)}',
+                    '${AppLocalizations.tr('processing')}: ${AppFormat.currency(processing)}',
                     style: TextStyle(
                       color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5),
                       fontSize: 13,
@@ -186,7 +189,7 @@ class DashboardProjectList extends StatelessWidget {
                   ),
                   if (disputed > 0)
                     Text(
-                      'Thất thoát: ${AppFormat.currency(disputed)}',
+                      '${AppLocalizations.tr('disputed')}: ${AppFormat.currency(disputed)}',
                       style: TextStyle(
                         color: const Color(0xFFEF4444),
                         fontSize: 13,
@@ -198,7 +201,7 @@ class DashboardProjectList extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${AppFormat.currency(remaining.abs())} ${remaining < 0 ? 'vượt' : 'còn'}',
+                    '${AppFormat.currency(remaining.abs())} ${remaining < 0 ? AppLocalizations.tr('over_suffix') : AppLocalizations.tr('remaining_suffix')}',
                     style: TextStyle(
                       color: isOverBudget
                           ? Theme.of(context).colorScheme.error

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../utils/ui_helpers.dart';
 import '../../../main.dart';
 import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 import '../../screens/profile/unit_management_screen.dart';
 import '../banners/snackbar_banner.dart';
 
@@ -21,39 +22,46 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Theme.of(context).cardColor,
-        title: const Text('Thiết lập tiền tệ'),
+        title: Text(AppLocalizations.tr('currency')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: codeCtrl,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-              decoration: const InputDecoration(labelText: 'Mã tiền tệ (VD: VND, USD)'),
+              decoration: InputDecoration(labelText: AppLocalizations.tr('currency_code_hint')),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: symCtrl,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-              decoration: const InputDecoration(labelText: 'Kí hiệu hiển thị (VD: đ, \$)'),
+              decoration: InputDecoration(labelText: AppLocalizations.tr('currency_symbol_hint')),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text(AppLocalizations.tr('cancel')),
           ),
           TextButton(
             onPressed: () async {
               final code = codeCtrl.text.trim();
               final symbol = symCtrl.text.trim();
               if (code.isNotEmpty && symbol.isNotEmpty) {
-                await appConfig.setCurrency(code, symbol);
-                await projectController.saveCurrencyToDb(code, symbol);
+                final oldCode = appConfig.currencyCode;
+                Navigator.pop(context);
+                if (oldCode != code) {
+                  _promptCurrencyConversion(oldCode, code, symbol);
+                } else {
+                  await appConfig.setCurrency(code, symbol);
+                  await projectController.saveCurrencyToDb(code, symbol);
+                }
+              } else {
+                Navigator.pop(context);
               }
-              Navigator.pop(context);
             },
-            child: const Text('Lưu'),
+            child: Text(AppLocalizations.tr('save')),
           ),
         ],
       ),
@@ -69,10 +77,10 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildThemeOption('system', 'Mặc định hệ thống'),
-              _buildThemeOption('light', 'Giao diện Sáng'),
-              _buildThemeOption('dark', 'Giao diện Tối'),
-              _buildThemeOption('amoled', 'Giao diện AMOLED (Siêu tối)'),
+              _buildThemeOption('system', AppLocalizations.tr('system_default')),
+              _buildThemeOption('light', AppLocalizations.tr('theme_light')),
+              _buildThemeOption('dark', AppLocalizations.tr('theme_dark')),
+              _buildThemeOption('amoled', AppLocalizations.tr('theme_amoled')),
             ],
           ),
         );
@@ -92,35 +100,111 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
     );
   }
 
+  String _getDefaultCurrencyForLanguage(String lang) {
+    switch (lang) {
+      case 'vi': return 'VND';
+      case 'en': return 'USD';
+      case 'kp': return 'KPW';
+      case 'ru': return 'RUB';
+      case 'zh_CN': return 'CNY';
+      case 'zh_TW': return 'TWD';
+      default: return 'USD';
+    }
+  }
+
+  String _getDefaultSymbolForCurrency(String currency) {
+    switch (currency) {
+      case 'VND': return 'đ';
+      case 'USD': return '\$';
+      case 'KPW': return '₩';
+      case 'RUB': return '₽';
+      case 'CNY': return '¥';
+      case 'TWD': return 'NT\$';
+      default: return '\$';
+    }
+  }
+
+  String _getLanguageDisplayName(String code) {
+    final Map<String, String> languages = {
+      'vi': 'Tiếng Việt',
+      'en': 'English',
+      'ru': 'Русский',
+      'zh_CN': '简体中文 (Simplified Chinese)',
+      'zh_TW': '繁體中文 (Traditional Chinese)',
+      'kp': '조선말 (North Korean)',
+    };
+    return languages[code] ?? code;
+  }
+
+  Future<void> _handleLanguageChange(String newLang) async {
+    final oldLang = appConfig.language;
+    if (oldLang == newLang) return;
+
+    await appConfig.setLanguage(newLang);
+    await projectController.saveLanguageToDb(newLang);
+
+    final targetCurrency = _getDefaultCurrencyForLanguage(newLang);
+    final oldCurrency = appConfig.currencyCode;
+
+    if (oldCurrency != targetCurrency) {
+      if (mounted) {
+        final bool? confirmSwitch = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            backgroundColor: Theme.of(context).cardColor,
+            title: Text(AppLocalizations.tr('currency')),
+            content: Text(AppLocalizations.tr('switch_currency_prompt')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(AppLocalizations.tr('cancel')),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(AppLocalizations.tr('confirm')),
+              ),
+            ],
+          ),
+        );
+
+        if (confirmSwitch == true) {
+          final targetSymbol = _getDefaultSymbolForCurrency(targetCurrency);
+          _promptCurrencyConversion(oldCurrency, targetCurrency, targetSymbol);
+        }
+      }
+    }
+  }
+
   void _showLanguagePicker() {
+    final List<Map<String, String>> langs = [
+      {'code': 'vi', 'name': 'Tiếng Việt'},
+      {'code': 'en', 'name': 'English'},
+      {'code': 'ru', 'name': 'Русский'},
+      {'code': 'zh_CN', 'name': '简体中文 (Simplified Chinese)'},
+      {'code': 'zh_TW', 'name': '繁體中文 (Traditional Chinese)'},
+      {'code': 'kp', 'name': '조선말 (North Korean)'},
+    ];
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).cardColor,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: const Text('Tiếng Việt'),
-                trailing: appConfig.language == 'vi' ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
+          child: ListView(
+            shrinkWrap: true,
+            children: langs.map((l) {
+              final code = l['code']!;
+              final name = l['name']!;
+              return ListTile(
+                title: Text(name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                trailing: appConfig.language == code ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
                 onTap: () async {
-                  await appConfig.setLanguage('vi');
-                  await projectController.saveLanguageToDb('vi');
                   Navigator.pop(context);
+                  await _handleLanguageChange(code);
                 },
-              ),
-              ListTile(
-                title: const Text('English'),
-                trailing: appConfig.language == 'en' ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary) : null,
-                onTap: () async {
-                  await appConfig.setLanguage('en');
-                  await projectController.saveLanguageToDb('en');
-                  Navigator.pop(context);
-                },
-              ),
-            ],
+              );
+            }).toList(),
           ),
         );
       },
@@ -133,19 +217,19 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
       context: context,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).cardColor,
-        title: const Text('Nhập dữ liệu từ JSON'),
+        title: Text(AppLocalizations.tr('import_json')),
         content: TextField(
           controller: tc,
           maxLines: 6,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           decoration: InputDecoration(
-            hintText: 'Dán mã sao lưu JSON tại đây...',
+            hintText: AppLocalizations.tr('paste_json_hint'),
             enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).dividerColor)),
             focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.primary)),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.tr('cancel'))),
           TextButton(
             onPressed: () async {
               final jsonStr = tc.text.trim();
@@ -153,18 +237,92 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                 try {
                   await projectController.importDatabaseJson(jsonStr);
                   Navigator.pop(context);
-                  TopBanner.show(context, 'Nhập dữ liệu thành công!');
+                  if (mounted) {
+                    TopBanner.show(context, AppLocalizations.tr('import_success'));
+                  }
                 } catch (e) {
-                  AppUI.showToast(context, 'Lỗi định dạng JSON không hợp lệ!', type: ToastType.error);
+                  if (mounted) {
+                    AppUI.showToast(context, AppLocalizations.tr('invalid_json_err'), type: ToastType.error);
+                  }
                 }
               }
             },
-            child: const Text('Nhập'),
+            child: Text(AppLocalizations.tr('import')),
           )
         ],
       ),
     );
   }
+
+  void _promptCurrencyConversion(String oldCurrency, String targetCurrency, String targetSymbol) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        title: Text(AppLocalizations.tr('currency_conversion_title')),
+        content: Text(
+          AppLocalizations.tr('currency_conversion_body')
+              .replaceAll('{old}', oldCurrency)
+              .replaceAll('{new}', targetCurrency),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppLocalizations.tr('cancel')),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context); // Close selection dialog
+              _showLoadingDialog();
+              try {
+                await projectController.convertDefaultCurrencyOptionA(oldCurrency, targetCurrency);
+                await appConfig.setCurrency(targetCurrency, targetSymbol);
+                await projectController.saveCurrencyToDb(targetCurrency, targetSymbol);
+              } catch (_) {}
+              if (mounted) Navigator.pop(context); // Close loading dialog
+            },
+            child: Text(AppLocalizations.tr('option_a_convert_all')),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context); // Close selection dialog
+              _showLoadingDialog();
+              try {
+                await projectController.convertDefaultCurrencyOptionB(oldCurrency, targetCurrency);
+                await appConfig.setCurrency(targetCurrency, targetSymbol);
+                await projectController.saveCurrencyToDb(targetCurrency, targetSymbol);
+              } catch (_) {}
+              if (mounted) Navigator.pop(context); // Close loading dialog
+            },
+            child: Text(AppLocalizations.tr('option_b_convert_partial')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Theme.of(context).cardColor,
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 16),
+            Text(
+              AppLocalizations.tr('converting_data'),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 12, top: 24),
@@ -244,14 +402,14 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Thiết lập & Cấu hình',
+            AppLocalizations.tr('settings'),
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          _buildSectionHeader('Tùy chỉnh chung'),
+          _buildSectionHeader(AppLocalizations.tr('general_pref')),
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
@@ -267,8 +425,10 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                     return _buildListTile(
                       icon: Icons.palette_outlined,
                       iconColor: const Color(0xFF38EF7D),
-                      title: 'Giao diện hiển thị',
-                      subtitle: appConfig.theme == 'system' ? 'Mặc định hệ thống' : (isDark ? 'Giao diện Tối' : 'Giao diện Sáng'),
+                      title: AppLocalizations.tr('theme'),
+                      subtitle: appConfig.theme == 'system'
+                          ? AppLocalizations.tr('system_default')
+                          : (isDark ? AppLocalizations.tr('theme_dark') : AppLocalizations.tr('theme_light')),
                       onTap: _showThemeSelector,
                     );
                   },
@@ -280,8 +440,8 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                     return _buildListTile(
                       icon: Icons.language_outlined,
                       iconColor: const Color(0xFF38EF7D),
-                      title: 'Ngôn ngữ / Language',
-                      subtitle: appConfig.language == 'vi' ? 'Tiếng Việt' : 'English',
+                      title: AppLocalizations.tr('language'),
+                      subtitle: _getLanguageDisplayName(appConfig.language),
                       onTap: _showLanguagePicker,
                     );
                   }
@@ -290,7 +450,7 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
             ),
           ),
 
-          _buildSectionHeader('Tài chính & Đơn vị đo'),
+          _buildSectionHeader(AppLocalizations.tr('financial_units')),
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
@@ -305,7 +465,7 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                     return _buildListTile(
                       icon: Icons.currency_exchange_outlined,
                       iconColor: const Color(0xFF38EF7D),
-                      title: 'Đơn vị tiền tệ',
+                      title: AppLocalizations.tr('currency'),
                       subtitle: '${appConfig.currencyCode} (${appConfig.currencySymbol})',
                       onTap: _showCurrencyPicker,
                     );
@@ -315,11 +475,13 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                 ListenableBuilder(
                   listenable: appConfig,
                   builder: (context, child) {
+                    final unitsCountLabel = AppLocalizations.tr(context, 'active_units_count')
+                        .replaceAll('{count}', appConfig.uomList.length.toString());
                     return _buildListTile(
                       icon: Icons.architecture_outlined,
                       iconColor: const Color(0xFF38EF7D),
-                      title: 'Quản lý Đơn vị đo (UoM)',
-                      subtitle: '${appConfig.uomList.length} đơn vị có sẵn',
+                      title: AppLocalizations.tr('uom'),
+                      subtitle: unitsCountLabel,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -333,7 +495,7 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
             ),
           ),
 
-          _buildSectionHeader('Quản lý dữ liệu'),
+          _buildSectionHeader(AppLocalizations.tr('data_mgmt')),
           Container(
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
@@ -345,8 +507,8 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                 _buildListTile(
                   icon: Icons.download_outlined,
                   iconColor: const Color(0xFF38EF7D),
-                  title: 'Xuất cơ sở dữ liệu (JSON)',
-                  subtitle: 'Sao lưu toàn bộ dữ liệu cấu trúc JSON',
+                  title: AppLocalizations.tr('export_json'),
+                  subtitle: AppLocalizations.tr('export_json_desc'),
                   onTap: () async {
                     final jsonStr = await projectController.exportDatabaseJson();
                     if (!mounted) return;
@@ -354,16 +516,16 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                       context: context,
                       builder: (_) => AlertDialog(
                         backgroundColor: Theme.of(context).cardColor,
-                        title: Text('Xuất dữ liệu thành công', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                        title: Text(AppLocalizations.tr('export_json'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
                         content: SizedBox(
-                          height: 300,
+                           height: 300,
                           width: double.maxFinite,
                           child: SingleChildScrollView(
                             child: SelectableText(jsonStr, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12)),
                           ),
                         ),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng'))
+                          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.tr('close')))
                         ],
                       ),
                     );
@@ -373,8 +535,8 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                 _buildListTile(
                   icon: Icons.upload_outlined,
                   iconColor: const Color(0xFF38EF7D),
-                  title: 'Nhập dự án từ JSON',
-                  subtitle: 'Nhập bản sao lưu JSON để khôi phục dữ liệu',
+                  title: AppLocalizations.tr('import_json'),
+                  subtitle: AppLocalizations.tr('import_json_desc'),
                   onTap: _showJsonImportDialog,
                 ),
                 Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor, indent: 56),
@@ -382,8 +544,8 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                   icon: Icons.delete_outline,
                   iconColor: Theme.of(context).colorScheme.error,
                   titleColor: Theme.of(context).colorScheme.error,
-                  title: 'Xóa toàn bộ dữ liệu',
-                  subtitle: 'Đặt lại cơ sở dữ liệu SQLite về trống',
+                  title: AppLocalizations.tr('clear_db'),
+                  subtitle: AppLocalizations.tr('clear_db_confirm'),
                   trailing: const SizedBox.shrink(),
                   onTap: () {
                     showDialog(
@@ -394,17 +556,17 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                           children: [
                             Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
                             const SizedBox(width: 8),
-                            const Text('Xác nhận xóa'),
+                            Text(AppLocalizations.tr('confirm')),
                           ],
                         ),
-                        content: const Text(
-                          'Bạn có chắc chắn muốn xóa toàn bộ dữ liệu (bao gồm tất cả dự án, đơn hàng, mặt hàng)? Hành động này không thể hoàn tác.',
+                        content: Text(
+                          AppLocalizations.tr('clear_db_confirm'),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
                             child: Text(
-                              'Hủy',
+                              AppLocalizations.tr('cancel'),
                               style: TextStyle(
                                 color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.6),
                               ),
@@ -419,9 +581,10 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                               await projectController.clearAllData();
                               if (!context.mounted) return;
                               Navigator.pop(context);
-                              AppUI.showToast(context, 'Đã xóa toàn bộ dữ liệu thành công', type: ToastType.success);
+                              final toastMsg = AppLocalizations.tr(context, 'db_cleared_success');
+                              AppUI.showToast(context, toastMsg, type: ToastType.success);
                             },
-                            child: const Text('Xóa tất cả'),
+                            child: Text(AppLocalizations.tr('delete')),
                           ),
                         ],
                       ),

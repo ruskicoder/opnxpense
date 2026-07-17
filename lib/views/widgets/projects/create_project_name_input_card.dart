@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/cards/bento_card.dart';
+import '../../../../services/app_localizations.dart';
 
 class CreateProjectNameInputCard extends StatelessWidget {
   final TextEditingController nameController;
@@ -35,10 +36,30 @@ class CreateProjectNameInputCard extends StatelessWidget {
     }
   }
 
+  String _getTypeLabel(BuildContext context, String type) {
+    switch (type) {
+      case 'Xây dựng':
+        return AppLocalizations.tr(context, 'project_type_construction');
+      case 'Sự kiện':
+        return AppLocalizations.tr(context, 'project_type_event');
+      case 'Phần mềm':
+        return AppLocalizations.tr(context, 'project_type_software');
+      case 'Sản xuất':
+        return AppLocalizations.tr(context, 'project_type_manufacturing');
+      case 'Đi chợ':
+        return AppLocalizations.tr(context, 'project_type_market');
+      case 'Mua sắm':
+        return AppLocalizations.tr(context, 'project_type_shopping');
+      case 'Khác':
+      default:
+        return AppLocalizations.tr(context, 'project_type_other');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BentoCard(
-      title: 'Thông tin chung',
+      title: AppLocalizations.tr(context, 'general_info_section'),
       icon: Icons.info_outline,
       child: Column(
         children: [
@@ -46,7 +67,7 @@ class CreateProjectNameInputCard extends StatelessWidget {
             controller: nameController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
-              labelText: 'Tên dự án',
+              labelText: AppLocalizations.tr(context, 'project_name_label'),
               labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
               filled: true,
               fillColor: Theme.of(context).scaffoldBackgroundColor,
@@ -65,7 +86,7 @@ class CreateProjectNameInputCard extends StatelessWidget {
               contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             ),
             validator: (val) => val == null || val.isEmpty
-                ? 'Vui lòng nhập tên dự án'
+                ? AppLocalizations.tr(context, 'project_name_required_err')
                 : null,
           ),
           const SizedBox(height: 16),
@@ -73,7 +94,7 @@ class CreateProjectNameInputCard extends StatelessWidget {
             controller: descController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             decoration: InputDecoration(
-              labelText: 'Mô tả',
+              labelText: AppLocalizations.tr(context, 'desc_label'),
               labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
               filled: true,
               fillColor: Theme.of(context).scaffoldBackgroundColor,
@@ -99,7 +120,7 @@ class CreateProjectNameInputCard extends StatelessWidget {
             dropdownColor: Theme.of(context).cardColor,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
             decoration: InputDecoration(
-              labelText: 'Loại dự án',
+              labelText: AppLocalizations.tr(context, 'project_type_label'),
               labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
               filled: true,
               fillColor: Theme.of(context).scaffoldBackgroundColor,
@@ -138,7 +159,7 @@ class CreateProjectNameInputCard extends StatelessWidget {
                               color: Theme.of(context).colorScheme.primary,
                             ),
                             const SizedBox(width: 8),
-                            Text(t),
+                            Text(_getTypeLabel(context, t)),
                           ],
                         ),
                       ),

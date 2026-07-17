@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../widgets/profile/profile_header.dart';
-
 import '../../widgets/profile/profile_settings_list.dart';
+import '../../../services/app_localizations.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -13,23 +12,21 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    const email = 'local@smartcart.app';
-    const displayNameText = 'User';
-    const initial = 'S';
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            ProfileHeader(
-              displayNameText: displayNameText,
-              email: email,
-              initial: initial,
-            ),
-            const SizedBox(height: 16),
-            const ProfileSettingsList(),
-          ],
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.tr('settings'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+      ),
+      body: const SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(top: 8),
+          child: ProfileSettingsList(),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../main.dart';
 import '../../../../models/project_models.dart';
 import '../../../../utils/app_format.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderCostSummary extends StatelessWidget {
   final Order order;
@@ -54,8 +55,20 @@ class OrderCostSummary extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Vật tư lẻ (chưa gộp)', style: TextStyle(fontSize: 14)),
-                  Text(AppFormat.currency(ungroupedSum), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.tr('ungrouped_items'),
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      AppFormat.formatWithCodeAndSymbol(ungroupedSum, order.currency, AppFormat.getSymbol(order.currency)),
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -65,8 +78,20 @@ class OrderCostSummary extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Tổng nhóm: ${g['name']}', style: const TextStyle(fontSize: 14)),
-                    Text(AppFormat.currency(g['total']), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    Expanded(
+                      child: Text(
+                        '${AppLocalizations.tr('group_total')}: ${g['name']}',
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        AppFormat.formatWithCodeAndSymbol(g['total'], order.currency, AppFormat.getSymbol(order.currency)),
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                    ),
                   ],
                 ),
               )),
@@ -79,8 +104,20 @@ class OrderCostSummary extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Tổng phụ đơn hàng', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                Text(AppFormat.currency(baseTotal), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.tr('subtotal'),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    AppFormat.formatWithCodeAndSymbol(baseTotal, order.currency, AppFormat.getSymbol(order.currency)),
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ),
               ],
             ),
             Padding(
@@ -91,8 +128,20 @@ class OrderCostSummary extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Thành tiền sản phẩm', style: TextStyle(fontSize: 14)),
-                Text(AppFormat.currency(order.goodsTotal), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.tr('goods_total'),
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    AppFormat.formatWithCodeAndSymbol(order.goodsTotal, order.currency, AppFormat.getSymbol(order.currency)),
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                ),
               ],
             ),
           ],
@@ -110,13 +159,19 @@ class OrderCostSummary extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${expense.name} ${expense.isPercentage ? '(${expense.value}%)' : ''}',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+                  Expanded(
+                    child: Text(
+                      '${expense.name} ${expense.isPercentage ? '(${expense.value}%)' : ''}',
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), fontSize: 13),
+                    ),
                   ),
-                  Text(
-                    '$prefix${AppFormat.currency(displayVal)}',
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      '$prefix${AppFormat.formatWithCodeAndSymbol(displayVal, order.currency, AppFormat.getSymbol(order.currency))}',
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -129,10 +184,19 @@ class OrderCostSummary extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Tổng tiền', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              Text(
-                AppFormat.currency(order.totalAmount),
-                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 18, fontWeight: FontWeight.w800),
+              Expanded(
+                child: Text(
+                  AppLocalizations.tr('grand_total'),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  AppFormat.formatDual(order.totalAmount, order.currency, order.exchangeRate),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 18, fontWeight: FontWeight.w800),
+                ),
               ),
             ],
           ),

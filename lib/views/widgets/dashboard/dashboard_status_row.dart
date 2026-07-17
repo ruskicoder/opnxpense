@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../models/project_models.dart';
 import '../../screens/orders/order_detail_screen.dart';
+import '../../../../services/app_localizations.dart';
 
 class DashboardStatusRow extends StatelessWidget {
   final int activeProjects;
@@ -25,7 +26,7 @@ class DashboardStatusRow extends StatelessWidget {
                 icon: Icons.rocket_launch_rounded,
                 iconColor: Theme.of(context).colorScheme.primary,
                 iconBgColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                title: 'Dự án đang chạy',
+                title: AppLocalizations.tr('running_projects'),
                 value: '$activeProjects',
                 onTap: null,
               ),
@@ -36,7 +37,7 @@ class DashboardStatusRow extends StatelessWidget {
                 icon: Icons.autorenew_rounded,
                 iconColor: const Color(0xFF4D96FF),
                 iconBgColor: const Color(0xFF4D96FF).withValues(alpha: 0.1),
-                title: 'Đơn đang xử lý',
+                title: AppLocalizations.tr('orders_processing'),
                 value: '${processingOrders.length}',
                 onTap: processingOrders.isNotEmpty
                     ? () {
@@ -97,7 +98,7 @@ class DashboardStatusRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${failedOrders.length} Đơn hàng thất bại',
+                          AppLocalizations.tr('failed_orders_count').replaceAll('{count}', failedOrders.length.toString()),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 16,
@@ -106,7 +107,7 @@ class DashboardStatusRow extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Nhấn để xem chi tiết và xử lý ngay',
+                          AppLocalizations.tr('failed_orders_desc'),
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9), fontSize: 13),
                         ),
                       ],

@@ -218,4 +218,84 @@ class ProjectController extends ProjectControllerBase
 
     await initData();
   }
+
+  Future<void> convertDefaultCurrencyOptionA(String oldCurrency, String newCurrency) async {
+    final oldRate = appConfig.getRate(oldCurrency);
+    final newRate = appConfig.getRate(newCurrency);
+    final multiplier = newRate / oldRate;
+
+    // Convert projects
+    for (var i = 0; i < projectsList.length; i++) {
+      final p = projectsList[i];
+      final updatedP = p.copyWith(budget: p.budget * multiplier, currency: newCurrency);
+      projectsList[i] = updatedP;
+      await db.saveProject(updatedP);
+    }
+
+    // Convert all orders and items
+    for (var projectId in ordersMap.keys) {
+      final oList = ordersMap[projectId] ?? [];
+      for (var j = 0; j < oList.length; j++) {
+        final order = oList[j];
+        final orderMultiplier = newRate / order.exchangeRate;
+        
+        final updatedOrder = order.copyWith(
+          goodsTotal: order.goodsTotal * orderMultiplier,
+          calculatedTotal: order.calculatedTotal * orderMultiplier,
+          currency: newCurrency,
+          exchangeRate: newRate,
+        );
+        oList[j] = updatedOrder;
+        await db.saveOrder(updatedOrder);
+
+        // Convert order items
+        final items = await db.getItems(order.id);
+        for (var item in items) {
+          final updatedItem = item.copyWith(unitPrice: item.unitPrice * orderMultiplier);
+          await db.saveItem(updatedItem);
+        }
+      }
+    }
+    await refreshData();
+  }
+
+  Future<void> convertDefaultCurrencyOptionB(String oldCurrency, String newCurrency) async {
+    final oldRate = appConfig.getRate(oldCurrency);
+    final newRate = appConfig.getRate(newCurrency);
+    final multiplier = newRate / oldRate;
+
+    // Convert projects
+    for (var i = 0; i < projectsList.length; i++) {
+      final p = projectsList[i];
+      final updatedP = p.copyWith(budget: p.budget * multiplier, currency: newCurrency);
+      projectsList[i] = updatedP;
+      await db.saveProject(updatedP);
+    }
+
+    // Convert only non-custom orders (where currency matches old default)
+    for (var projectId in ordersMap.keys) {
+      final oList = ordersMap[projectId] ?? [];
+      for (var j = 0; j < oList.length; j++) {
+        final order = oList[j];
+        if (order.currency == oldCurrency) {
+          final updatedOrder = order.copyWith(
+            goodsTotal: order.goodsTotal * multiplier,
+            calculatedTotal: order.calculatedTotal * multiplier,
+            currency: newCurrency,
+            exchangeRate: newRate,
+          );
+          oList[j] = updatedOrder;
+          await db.saveOrder(updatedOrder);
+
+          // Convert order items
+          final items = await db.getItems(order.id);
+          for (var item in items) {
+            final updatedItem = item.copyWith(unitPrice: item.unitPrice * multiplier);
+            await db.saveItem(updatedItem);
+          }
+        }
+      }
+    }
+    await refreshData();
+  }
 }

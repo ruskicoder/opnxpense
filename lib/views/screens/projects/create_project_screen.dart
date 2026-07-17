@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../../main.dart';
 import '../../../models/project_models.dart';
+import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 import '../../widgets/projects/create_project_name_input_card.dart';
 import '../../widgets/projects/create_project_budget_input_card.dart';
 import '../../widgets/projects/create_project_bottom_bar.dart';
@@ -43,7 +45,7 @@ class _CreateProjectScreenState extends State<CreateProjectScreen> {
               _budgetController.text.replaceAll('.', '').replaceAll(',', ''),
             ) ??
             0.0,
-        currency: 'VND',
+        currency: appConfig.currencyCode,
         startDate: _startDate,
         endDate: _endDate,
         status: _status,
@@ -84,7 +86,7 @@ class _CreateProjectScreenState extends State<CreateProjectScreen> {
                         ),
                       ),
                       Text(
-                        'Thêm Dự Án Mới',
+                        AppLocalizations.tr('add_new_project'),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 20,

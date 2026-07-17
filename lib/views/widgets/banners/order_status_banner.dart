@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../models/project_models.dart';
+import '../../../services/app_localizations.dart';
 
 class OrderStatusBanner extends StatelessWidget {
   final Order order;
@@ -71,28 +72,32 @@ class OrderStatusBanner extends StatelessWidget {
         color: const Color(0xFFFFEBEE),
         icon: Icons.warning_amber_rounded,
         iconColor: Theme.of(context).colorScheme.error,
-        title: 'Sự cố kép (Nghi Scam)',
-        subtitle: 'Đơn hàng và thanh toán đều thất bại. Cần tra soát gấp.',
+        title: AppLocalizations.tr(context, 'banner_double_issue_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_double_issue_desc'),
       );
     } else if (isOrderFailed) {
+      final reason = order.failedReason != null && order.failedReason!.trim().isNotEmpty
+          ? order.failedReason!
+          : AppLocalizations.tr(context, 'unknown_reason');
       return _banner(
         context,
         color: const Color(0xFFFFEBEE),
         icon: Icons.error_outline,
         iconColor: Theme.of(context).colorScheme.error,
-        title: 'Đơn hàng gặp sự cố',
-        subtitle:
-            'Lý do: ${order.failedReason ?? 'Không rõ'}. Cần xác minh bằng chứng.',
+        title: AppLocalizations.tr(context, 'banner_order_failed_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_order_failed_desc').replaceAll('{reason}', reason),
       );
     } else if (isPayFailed) {
+      final task = order.resolutionTask != null && order.resolutionTask!.trim().isNotEmpty
+          ? order.resolutionTask!
+          : AppLocalizations.tr(context, 'bank_audit_fallback');
       return _banner(
         context,
         color: const Color(0xFFFFEBEE),
         icon: Icons.money_off,
         iconColor: Theme.of(context).colorScheme.error,
-        title: 'Thanh toán thất bại',
-        subtitle:
-            'Nhiệm vụ: ${order.resolutionTask ?? 'Liên hệ ngân hàng tra soát'}.',
+        title: AppLocalizations.tr(context, 'banner_pay_failed_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_pay_failed_desc').replaceAll('{task}', task),
       );
     }
 
@@ -103,8 +108,8 @@ class OrderStatusBanner extends StatelessWidget {
         color: const Color(0xFFFFF8E1),
         icon: Icons.support_agent,
         iconColor: const Color(0xFFFF9800),
-        title: 'Đang xử lý sự cố',
-        subtitle: 'Đơn hàng đang được tra soát và giải quyết.',
+        title: AppLocalizations.tr(context, 'banner_resolving_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_resolving_desc'),
       );
     }
 
@@ -116,8 +121,8 @@ class OrderStatusBanner extends StatelessWidget {
         color: const Color(0xFFE8F5E9),
         icon: Icons.local_shipping,
         iconColor: Theme.of(context).colorScheme.primary,
-        title: 'Chờ thanh toán sau giao hàng',
-        subtitle: 'Đây là đơn COD. Nhớ cập nhật thanh toán sau khi hoàn tất.',
+        title: AppLocalizations.tr(context, 'banner_cod_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_cod_desc'),
       );
     }
     if (isOrderCancelled &&
@@ -128,9 +133,8 @@ class OrderStatusBanner extends StatelessWidget {
         color: const Color(0xFFFFF8E1),
         icon: Icons.replay_circle_filled,
         iconColor: const Color(0xFFFF9800),
-        title: 'Theo dõi hoàn tiền',
-        subtitle:
-            'Đơn đã huỷ nhưng tiền đang/đã thanh toán. Không đóng đơn cho tới khi tiền được hoàn.',
+        title: AppLocalizations.tr(context, 'banner_refund_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_refund_desc'),
       );
     }
 
@@ -143,9 +147,8 @@ class OrderStatusBanner extends StatelessWidget {
           color: const Color(0xFFFFF8E1),
           icon: Icons.info_outline,
           iconColor: const Color(0xFFFFC107),
-          title: 'Lệch trạng thái huỷ',
-          subtitle:
-              'Một trong hai đã huỷ. Hãy xác nhận huỷ/hoàn tất nốt bên còn lại để đóng đơn.',
+          title: AppLocalizations.tr(context, 'banner_mismatch_title'),
+          subtitle: AppLocalizations.tr(context, 'banner_mismatch_desc'),
         );
       }
     }
@@ -156,8 +159,8 @@ class OrderStatusBanner extends StatelessWidget {
         color: const Color(0xFFE8F5E9),
         icon: Icons.check_circle,
         iconColor: Theme.of(context).colorScheme.primary,
-        title: 'Đơn hàng hoàn tất trọn vẹn',
-        subtitle: 'Có cảnh báo nếu bạn cố tình thay đổi.',
+        title: AppLocalizations.tr(context, 'banner_completed_title'),
+        subtitle: AppLocalizations.tr(context, 'banner_completed_desc'),
       );
     }
 

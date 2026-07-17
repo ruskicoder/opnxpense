@@ -5,6 +5,9 @@ import '../../widgets/orders/forms/order_status_dropdowns.dart';
 import '../../widgets/orders/forms/order_general_info_form.dart';
 import '../../widgets/cards/bento_card.dart';
 import '../../../utils/ui_helpers.dart';
+import '../../../services/currency_service.dart';
+import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 
 class EditOrderScreen extends StatefulWidget {
   final String orderId;
@@ -27,6 +30,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
 
   late OrderStatus _orderStatus;
   Order? _order;
+  late String _selectedCurrency;
 
   @override
   void initState() {
@@ -47,6 +51,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
     );
     _isScam = _order!.isScam;
     _orderStatus = _order!.orderStatus;
+    _selectedCurrency = _order!.currency;
   }
 
   @override
@@ -65,7 +70,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
 
       if (_order!.orderStatus == OrderStatus.cancelled &&
           _orderStatus != OrderStatus.cancelled) {
-        AppUI.showToast(context, 'Không thể thay đổi trạng thái của đơn hàng đã hủy', type: ToastType.error);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'cannot_change_cancelled_order_status'), type: ToastType.error);
         return;
       }
 
@@ -73,7 +78,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
           _order!.paymentStatus == PaymentStatus.completed) {
         if (_order!.orderStatus != OrderStatus.failed &&
             _order!.orderStatus != OrderStatus.resolving) {
-          AppUI.showToast(context, 'Không thể hủy đơn hàng đã thanh toán. Vui lòng xử lý hoàn tiền trước', type: ToastType.error);
+          AppUI.showToast(context, AppLocalizations.tr(context, 'cannot_cancel_paid_order'), type: ToastType.error);
           return;
         }
       }
@@ -81,7 +86,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
       if (_order!.orderStatus == OrderStatus.failed &&
           (_orderStatus == OrderStatus.completed ||
               _orderStatus == OrderStatus.cancelled)) {
-        AppUI.showToast(context, 'Phải chuyển sang trạng thái Đang xử lý sự cố (Resolving) trước khi Hoàn tất hoặc Hủy', type: ToastType.warning);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'must_resolve_failed_order_first'), type: ToastType.warning);
         return;
       }
 
@@ -90,21 +95,21 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Cảnh báo'),
-            content: const Text(
-              'Bạn đang chuyển thẳng đơn hàng từ Chưa bắt đầu sang Hoàn tất. Bạn có chắc chắn?',
+            title: Text(AppLocalizations.tr(context, 'warning_title')),
+            content: Text(
+              AppLocalizations.tr(context, 'skip_to_completed_confirm'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Hủy'),
+                child: Text(AppLocalizations.tr(context, 'cancel')),
               ),
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
                   _executeSave();
                 },
-                child: const Text('Chắc chắn'),
+                child: Text(AppLocalizations.tr(context, 'sure_btn')),
               ),
             ],
           ),
@@ -123,6 +128,8 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
       goodsType: _goodsTypeController.text.trim(),
       note: _noteController.text.trim(),
       orderStatus: _orderStatus,
+      currency: _selectedCurrency,
+      exchangeRate: _selectedCurrency == _order!.currency ? _order!.exchangeRate : appConfig.getRate(_selectedCurrency),
       failedReason:
           (_orderStatus == OrderStatus.failed ||
               _orderStatus == OrderStatus.resolving ||
@@ -165,7 +172,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Sửa Đơn Hàng',
+                  AppLocalizations.tr(context, 'edit_order_title'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 20,
@@ -187,18 +194,61 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                 child: Column(
                   children: [
                     BentoCard(
-                      title: 'Thông tin chung',
+                      title: AppLocalizations.tr(context, 'general_info'),
                       icon: Icons.info_outline,
-                      child: OrderGeneralInfoForm(
-                        nameController: _nameController,
-                        supplierController: _supplierController,
-                        goodsTypeController: _goodsTypeController,
-                        noteController: _noteController,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          OrderGeneralInfoForm(
+                            nameController: _nameController,
+                            supplierController: _supplierController,
+                            goodsTypeController: _goodsTypeController,
+                            noteController: _noteController,
+                          ),
+                          const SizedBox(height: 16),
+                          DropdownButtonFormField<String>(
+                            value: _selectedCurrency,
+                            dropdownColor: Theme.of(context).cardColor,
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.tr(context, 'order_currency_label'),
+                              labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.5), fontSize: 14),
+                              filled: true,
+                              fillColor: Theme.of(context).dividerColor,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                              ),
+                            ),
+                            items: CurrencyService.currencySymbols.keys.map((code) {
+                              final symbol = CurrencyService.currencySymbols[code]!;
+                              return DropdownMenuItem<String>(
+                                value: code,
+                                child: Text('$code ($symbol)'),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() {
+                                  _selectedCurrency = val;
+                                });
+                              }
+                            },
+                          ),
+                        ],
                       ),
                     ),
 
                     BentoCard(
-                      title: 'Trạng thái đơn hàng',
+                      title: AppLocalizations.tr(context, 'order_status_section'),
                       icon: Icons.track_changes_outlined,
                       child: OrderStatusDropdowns(
                         order: _order!,
@@ -231,7 +281,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                   foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                child: const Text('Lưu thay đổi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(AppLocalizations.tr(context, 'save_changes_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
           ),

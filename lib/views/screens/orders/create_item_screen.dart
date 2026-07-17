@@ -6,6 +6,7 @@ import '../../../models/project_models.dart';
 import '../../../utils/currency_formatter.dart';
 import '../../../utils/app_format.dart';
 import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 
 class CreateItemScreen extends StatefulWidget {
   final String orderId;
@@ -21,15 +22,24 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
   final _nameController = TextEditingController();
   final _quantityController = TextEditingController(text: '1');
   final _unitPriceController = TextEditingController();
-  final _unitController = TextEditingController(text: 'Cái');
+  late final TextEditingController _unitController;
   final _variantController = TextEditingController();
   double _subtotal = 0.0;
 
   @override
   void initState() {
     super.initState();
+    _unitController = TextEditingController(text: 'Cái');
     _quantityController.addListener(_updateCalculations);
     _unitPriceController.addListener(_updateCalculations);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_unitController.text == 'Cái') {
+      _unitController.text = AppLocalizations.tr(context, 'default_uom_pcs');
+    }
   }
 
   void _updateCalculations() {
@@ -60,11 +70,11 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
         final confirm = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Đơn vị đo mới'),
-            content: Text('Đơn vị "$unit" chưa có trong cơ sở dữ liệu. Bạn có muốn lưu lại không?'),
+            title: Text(AppLocalizations.tr(context, 'new_uom_title')),
+            content: Text(AppLocalizations.tr(context, 'new_uom_confirm').replaceAll('{unit}', unit)),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Bỏ qua')),
-              TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Lưu lại')),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.tr(context, 'skip'))),
+              TextButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.tr(context, 'save_uom_btn'))),
             ],
           ),
         );
@@ -112,7 +122,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Thêm Vật Tư',
+                    AppLocalizations.tr(context, 'add_item_title'),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 20,
@@ -130,7 +140,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                 controller: _nameController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
-                  labelText: 'Tên vật tư',
+                  labelText: AppLocalizations.tr(context, 'item_name_label'),
                   labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   filled: true,
                   fillColor: Theme.of(context).dividerColor,
@@ -138,7 +148,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary)),
                 ),
                 validator: (val) => val == null || val.isEmpty
-                    ? 'Vui lòng nhập tên vật tư'
+                    ? AppLocalizations.tr(context, 'item_name_required')
                     : null,
               ),
               const SizedBox(height: 16),
@@ -169,10 +179,10 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                               controller: _quantityController,
                               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                               textAlign: TextAlign.center,
-                              decoration: const InputDecoration(
-                                labelText: 'Số lượng',
+                              decoration: InputDecoration(
+                                labelText: AppLocalizations.tr(context, 'quantity_label'),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 8),
+                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
                               ),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
@@ -221,8 +231,8 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                             controller: textEditingController,
                             focusNode: focusNode,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            decoration: const InputDecoration(
-                              labelText: 'Đơn vị tính',
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.tr(context, 'uom_label'),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -238,7 +248,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                 controller: _variantController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
-                  labelText: 'Variant / Biến thể (VD: Màu đỏ, size L...)',
+                  labelText: AppLocalizations.tr(context, 'variant_label'),
                   labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   filled: true,
                   fillColor: Theme.of(context).dividerColor,
@@ -251,7 +261,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                 controller: _unitPriceController,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                 decoration: InputDecoration(
-                  labelText: 'Đơn giá',
+                  labelText: AppLocalizations.tr(context, 'unit_price_label'),
                   labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                   filled: true,
                   fillColor: Theme.of(context).dividerColor,
@@ -261,9 +271,9 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [CurrencyInputFormatter()],
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) return 'Nhập đơn giá';
+                  if (val == null || val.trim().isEmpty) return AppLocalizations.tr(context, 'unit_price_required');
                   double p = CurrencyInputFormatter.extractDouble(val);
-                  if (p <= 0) return 'Giá > 0';
+                  if (p <= 0) return AppLocalizations.tr(context, 'price_greater_than_zero');
                   return null;
                 },
               ),
@@ -277,7 +287,7 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Tổng tạm tính:', style: TextStyle(fontSize: 14)),
+                    Text(AppLocalizations.tr(context, 'subtotal_label'), style: const TextStyle(fontSize: 14)),
                     Text(
                       AppFormat.currency(_subtotal),
                       style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 18, fontWeight: FontWeight.bold),
@@ -295,9 +305,9 @@ class _CreateItemScreenState extends State<CreateItemScreen> {
                     foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: const Text(
-                    'Thêm Vật Tư',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  child: Text(
+                    AppLocalizations.tr(context, 'add_item_title'),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

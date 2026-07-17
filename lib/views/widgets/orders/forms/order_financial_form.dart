@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
-import '../../../../services/app_config.dart';
 import 'package:flutter/services.dart';
 import '../../../../utils/currency_formatter.dart';
 import '../../../../utils/app_format.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderFinancialForm extends StatelessWidget {
   final TextEditingController vatPercentController;
   final TextEditingController shippingController;
   final TextEditingController discountController;
   final double goodsTotal;
+  final String currency;
 
   const OrderFinancialForm({
     super.key,
     required this.vatPercentController,
     required this.shippingController,
     required this.discountController,
+    required this.currency,
     this.goodsTotal = 0.0,
   });
 
@@ -46,7 +48,6 @@ class OrderFinancialForm extends StatelessWidget {
   Widget build(BuildContext context) {
     double vatPercent = double.tryParse(vatPercentController.text) ?? 0.0;
     double vatAmount = goodsTotal * vatPercent / 100;
-    
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,7 +69,7 @@ class OrderFinancialForm extends StatelessWidget {
                   if (val != null && val.trim().isNotEmpty) {
                     final parsed = double.tryParse(val.trim());
                     if (parsed == null) {
-                      return 'Không hợp lệ';
+                      return AppLocalizations.tr(context, 'invalid_err');
                     }
                     if (parsed > 100) {
                       return 'VAT ≤ 100%';
@@ -90,10 +91,10 @@ class OrderFinancialForm extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Tiền VAT', style: TextStyle(color: Color(0xFF11998E), fontSize: 12, fontWeight: FontWeight.bold)),
+                    Text(AppLocalizations.tr(context, 'vat_amount_label'), style: const TextStyle(color: Color(0xFF11998E), fontSize: 12, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Text(
-                      AppFormat.currency(vatAmount),
+                      AppFormat.formatWithCodeAndSymbol(vatAmount, currency, AppFormat.getSymbol(currency)),
                       style: const TextStyle(color: Color(0xFF11998E), fontSize: 16, fontWeight: FontWeight.w900),
                     ),
                   ],
@@ -108,7 +109,11 @@ class OrderFinancialForm extends StatelessWidget {
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
           keyboardType: TextInputType.number,
           inputFormatters: [CurrencyInputFormatter()],
-          decoration: _inputDecoration(context, 'Phí vận chuyển', suffixText: appConfig.currencyCode == 'USD' ? '\$' : 'đ'),
+          decoration: _inputDecoration(
+            context,
+            AppLocalizations.tr(context, 'shipping_fee_label'),
+            suffixText: AppFormat.getSymbol(currency),
+          ),
         ),
         const SizedBox(height: 16),
         TextFormField(
@@ -116,7 +121,11 @@ class OrderFinancialForm extends StatelessWidget {
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
           keyboardType: TextInputType.number,
           inputFormatters: [CurrencyInputFormatter()],
-          decoration: _inputDecoration(context, 'Giảm giá', suffixText: appConfig.currencyCode == 'USD' ? '\$' : 'đ'),
+          decoration: _inputDecoration(
+            context,
+            AppLocalizations.tr(context, 'discount_label'),
+            suffixText: AppFormat.getSymbol(currency),
+          ),
         ),
       ],
     );

@@ -1,7 +1,10 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../models/project_models.dart';
 import '../../../utils/app_format.dart';
 import '../../screens/projects/edit_project_screen.dart';
+import '../../../services/app_localizations.dart';
+import '../../../utils/status_helpers.dart';
 
 class ProjectListItemCard extends StatelessWidget {
   final Project project;
@@ -42,17 +45,8 @@ class ProjectListItemCard extends StatelessWidget {
     }
   }
 
-  String _getStatusText(ProjectStatus status) {
-    switch (status) {
-      case ProjectStatus.planned:
-        return 'KẾ HOẠCH';
-      case ProjectStatus.inProgress:
-        return 'ĐANG CHẠY';
-      case ProjectStatus.completed:
-        return 'HOÀN THÀNH';
-      case ProjectStatus.cancelled:
-        return 'ĐÃ HỦY';
-    }
+  String _getStatusText(BuildContext context, ProjectStatus status) {
+    return projectStatusToString(status).toUpperCase();
   }
 
 
@@ -69,15 +63,48 @@ class ProjectListItemCard extends StatelessWidget {
       progressColor = const Color(0xFFF59E0B); // Amber
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gradientColors = isDark
+        ? [
+            Colors.white.withValues(alpha: 0.07),
+            Colors.white.withValues(alpha: 0.02),
+          ]
+        : [
+            Colors.white.withValues(alpha: 0.85),
+            Colors.white.withValues(alpha: 0.55),
+          ];
+
+    final borderGlow = Border.all(
+      color: isDark
+          ? Colors.white.withValues(alpha: 0.12)
+          : Colors.white.withValues(alpha: 0.5),
+      width: 1.2,
+    );
+
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Theme.of(context).dividerColor, width: 1),
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: gradientColors,
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: borderGlow,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.03),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                )
+              ],
+            ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -99,7 +126,7 @@ class ProjectListItemCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PROJECT ID',
+                      AppLocalizations.tr(context, 'project_id_label'),
                       style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1),
                     ),
                     Text(
@@ -169,7 +196,7 @@ class ProjectListItemCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _getStatusText(project.status),
+                      _getStatusText(context, project.status),
                       style: TextStyle(
                         color: _getStatusColor(project.status),
                         fontSize: 10,
@@ -197,7 +224,7 @@ class ProjectListItemCard extends StatelessWidget {
           const SizedBox(height: 16),
           Divider(color: Theme.of(context).dividerColor, height: 1),
           const SizedBox(height: 12),
-          Text('Budget Used', style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 11)),
+          Text(AppLocalizations.tr(context, 'budget_used_label'), style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 11)),
           const SizedBox(height: 4),
           Row(
             children: [
@@ -222,8 +249,10 @@ class ProjectListItemCard extends StatelessWidget {
             ),
           ),
         ],
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
   }
 }

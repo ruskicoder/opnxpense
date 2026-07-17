@@ -36,32 +36,18 @@ class MyApp extends StatelessWidget {
           listenable: appConfig,
           builder: (context, child) {
             return MaterialApp(
-              title: 'SmartCart',
+              title: 'Opnxpense',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.lightTheme,
               darkTheme: appConfig.theme == 'amoled'
-                  ? AppTheme.darkTheme.copyWith(
-                      scaffoldBackgroundColor: Colors.black,
-                      colorScheme: AppTheme.darkTheme.colorScheme.copyWith(
-                        surface: const Color(0xFF0F0F0F),
-                      ),
-                      cardTheme: AppTheme.darkTheme.cardTheme.copyWith(
-                        color: const Color(0xFF0F0F0F),
-                      ),
-                      bottomSheetTheme: AppTheme.darkTheme.bottomSheetTheme.copyWith(
-                        backgroundColor: const Color(0xFF0F0F0F),
-                      ),
-                      dialogTheme: AppTheme.darkTheme.dialogTheme.copyWith(
-                        backgroundColor: const Color(0xFF0F0F0F),
-                      ),
-                    )
+                  ? AppTheme.amoledTheme
                   : AppTheme.darkTheme,
               themeMode: appConfig.theme == 'light'
                   ? ThemeMode.light
                   : (appConfig.theme == 'dark' || appConfig.theme == 'amoled'
                       ? ThemeMode.dark
                       : ThemeMode.system),
-              locale: Locale(appConfig.language),
+              locale: parseLocale(appConfig.language),
               localizationsDelegates: const [
                 GlobalMaterialLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate,
@@ -70,6 +56,10 @@ class MyApp extends StatelessWidget {
               supportedLocales: const [
                 Locale('vi', 'VN'),
                 Locale('en', 'US'),
+                Locale('ru', 'RU'),
+                Locale('zh', 'CN'),
+                Locale('zh', 'TW'),
+                Locale('ko', 'KP'),
               ],
               home: const SplashScreen(),
             );
@@ -78,4 +68,15 @@ class MyApp extends StatelessWidget {
       },
     );
   }
+}
+
+Locale parseLocale(String lang) {
+  if (lang == 'kp') {
+    return const Locale('ko', 'KP');
+  }
+  final parts = lang.split('_');
+  if (parts.length > 1) {
+    return Locale(parts[0], parts[1]);
+  }
+  return Locale(lang);
 }

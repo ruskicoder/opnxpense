@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../main.dart';
 import '../../../../models/project_models.dart';
 import '../../../../utils/ui_helpers.dart';
+import '../../../../services/app_localizations.dart';
 
 class CreateItemGroupBottomSheet extends StatefulWidget {
   final Order order;
@@ -74,7 +75,7 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
   void _saveGroup() async {
     if (_formKey.currentState!.validate()) {
       if (_nameController.text.trim().isEmpty) {
-        AppUI.showToast(context, 'Vui lòng nhập tên nhóm', type: ToastType.warning);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'group_name_required'), type: ToastType.warning);
         return;
       }
       
@@ -130,7 +131,9 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  widget.group == null ? 'Tạo Nhóm Sản Phẩm' : 'Sửa Nhóm Sản Phẩm',
+                  widget.group == null
+                      ? AppLocalizations.tr(context, 'create_item_group_title')
+                      : AppLocalizations.tr(context, 'edit_item_group_title'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 20,
@@ -153,7 +156,8 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Đã chọn ${widget.selectedItemIds.length} sản phẩm',
+                      AppLocalizations.tr(context, 'selected_items_count')
+                          .replaceAll('{count}', widget.selectedItemIds.length.toString()),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -164,19 +168,19 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                       controller: _nameController,
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       decoration: InputDecoration(
-                        labelText: 'Tên nhóm',
+                        labelText: AppLocalizations.tr(context, 'group_name_label'),
                         filled: true,
                         fillColor: Theme.of(context).dividerColor,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Vui lòng nhập tên' : null,
+                      validator: (val) => val == null || val.trim().isEmpty ? AppLocalizations.tr(context, 'group_name_required') : null,
                     ),
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Phụ phí nhóm',
+                          AppLocalizations.tr(context, 'group_expenses_label'),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 16,
@@ -186,7 +190,7 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                         TextButton.icon(
                           onPressed: _addExpense,
                           icon: const Icon(Icons.add),
-                          label: const Text('Thêm'),
+                          label: Text(AppLocalizations.tr(context, 'add_expense_btn')),
                         ),
                       ],
                     ),
@@ -217,7 +221,7 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                               flex: 2,
                               child: TextFormField(
                                 initialValue: exp.name,
-                                decoration: const InputDecoration(labelText: 'Tên phí', isDense: true),
+                                decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_name_label'), isDense: true),
                                 onChanged: (val) => _expenses[i] = _expenses[i].copyWith(name: val),
                               ),
                             ),
@@ -228,16 +232,16 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                                 initialValue: exp.value.toString(),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                                decoration: const InputDecoration(labelText: 'Giá trị', isDense: true),
+                                decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_value_label'), isDense: true),
                                 onChanged: (val) => _expenses[i] = _expenses[i].copyWith(value: double.tryParse(val) ?? 0),
                               ),
                             ),
                             const SizedBox(width: 8),
                             DropdownButton<bool>(
                               value: exp.isPercentage,
-                              items: const [
-                                DropdownMenuItem(value: false, child: Text('VND')),
-                                DropdownMenuItem(value: true, child: Text('%')),
+                              items: [
+                                DropdownMenuItem(value: false, child: Text(widget.order.currency)),
+                                DropdownMenuItem(value: true, child: const Text('%')),
                               ],
                               onChanged: (val) {
                                 if (val != null) setState(() => _expenses[i] = _expenses[i].copyWith(isPercentage: val));
@@ -272,7 +276,7 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                   foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                child: const Text('Lưu Nhóm', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: Text(AppLocalizations.tr(context, 'save_group_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
           ),

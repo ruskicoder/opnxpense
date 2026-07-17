@@ -7,6 +7,7 @@ import '../../widgets/projects/project_statistics_card.dart';
 import '../../widgets/projects/project_detail_bottom_bar.dart';
 import '../../widgets/orders/modals/order_filter_bottom_sheet.dart';
 import '../orders/create_order_screen.dart';
+import '../../../services/app_localizations.dart';
 
 import 'edit_project_screen.dart';
 import '../../widgets/banners/snackbar_banner.dart';
@@ -54,14 +55,14 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       list = list.where((o) => _filterCriteria.statuses.contains(o.orderStatus)).toList();
     }
 
-    if (_filterCriteria.dateRange != 'Tất cả') {
+    if (_filterCriteria.dateRange != 'all') {
       final now = DateTime.now();
       list = list.where((o) {
-        if (_filterCriteria.dateRange == 'Hôm nay') {
+        if (_filterCriteria.dateRange == 'today') {
           return o.orderDate.year == now.year && o.orderDate.month == now.month && o.orderDate.day == now.day;
-        } else if (_filterCriteria.dateRange == 'Tuần này') {
+        } else if (_filterCriteria.dateRange == 'week') {
           return now.difference(o.orderDate).inDays <= 7;
-        } else if (_filterCriteria.dateRange == 'Tháng này') {
+        } else if (_filterCriteria.dateRange == 'month') {
           return o.orderDate.year == now.year && o.orderDate.month == now.month;
         }
         return true;
@@ -102,7 +103,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       (p) => p.id == widget.projectId,
       orElse: () => Project(
         id: '',
-        name: 'Not Found',
+        name: AppLocalizations.tr('not_found'),
         budget: 0,
         startDate: DateTime.now(),
         endDate: DateTime.now(),
@@ -114,11 +115,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text('Lỗi', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+          title: Text(AppLocalizations.tr('error'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
         ),
         body: Center(
           child: Text(
-            'Không tìm thấy dự án',
+            AppLocalizations.tr('not_found'),
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
@@ -128,13 +129,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     final allOrders = projectController.getOrdersForProject(project.id);
     final totalSpent = allOrders
         .where((o) => projectController.isOrderValidSpent(o))
-        .fold(0.0, (sum, order) => sum + order.totalAmount);
+        .fold(0.0, (sum, order) => sum + projectController.getOrderAmountInDefaultCurrency(order));
     final processingAmount = allOrders
         .where((o) => projectController.isOrderProcessing(o))
-        .fold(0.0, (sum, order) => sum + order.totalAmount);
+        .fold(0.0, (sum, order) => sum + projectController.getOrderAmountInDefaultCurrency(order));
     final disputedAmount = allOrders
         .where((o) => projectController.isOrderDisputed(o))
-        .fold(0.0, (sum, order) => sum + order.totalAmount);
+        .fold(0.0, (sum, order) => sum + projectController.getOrderAmountInDefaultCurrency(order));
     final remainingBudget =
         project.budget - (totalSpent + processingAmount + disputedAmount);
     final progress = project.budget > 0
@@ -166,7 +167,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                         ? TextField(
                             autofocus: true,
                             decoration: InputDecoration(
-                              hintText: 'Tìm đơn hàng...',
+                              hintText: AppLocalizations.tr('search_order'),
                               border: InputBorder.none,
                               hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54)),
                             ),
@@ -190,7 +191,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                                 ),
                               ),
                               Text(
-                                '${allOrders.length} order',
+                                '${allOrders.length} ${AppLocalizations.tr('order')}',
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54),
                                   fontSize: 14,
@@ -218,19 +219,19 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                           context: context,
                           builder: (context) => AlertDialog(
                             backgroundColor: Theme.of(context).cardColor,
-                            title: Text(isWarning ? 'Cảnh báo: Xóa dự án đang hoạt động?' : 'Xóa dự án?', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                            title: Text(isWarning ? '${AppLocalizations.tr('warning')}: ${AppLocalizations.tr('delete_project')}' : AppLocalizations.tr('delete_project'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
                             content: Text(
-                              isWarning ? 'Dự án này chưa hoàn tất hoặc chưa hủy. Bạn có chắc chắn muốn xóa không? Tất cả đơn hàng sẽ bị xóa.' : 'Bạn có chắc chắn muốn xóa dự án này?', 
+                              AppLocalizations.tr('delete_project_confirm'), 
                               style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: Text('Hủy', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                                child: Text(AppLocalizations.tr('cancel'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: Text('Xóa', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                                child: Text(AppLocalizations.tr('delete'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
                               ),
                             ],
                           ),
@@ -239,7 +240,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                             await projectController.deleteProject(project.id);
                             if (context.mounted) {
                               Navigator.pop(context);
-                              TopBanner.show(context, 'Đã xóa dự án thành công');
+                              TopBanner.show(context, AppLocalizations.tr('project_deleted'));
                             }
                         }
                       },
@@ -291,7 +292,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Danh sách đơn hàng',
+                          AppLocalizations.tr('orders_list'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -332,7 +333,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                                 Icon(Icons.filter_list, size: 18, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                                 SizedBox(width: 8),
                                 Text(
-                                  'Lọc & Sắp xếp',
+                                  AppLocalizations.tr('filter_sort'),
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -360,7 +361,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                             padding: EdgeInsets.symmetric(vertical: 32),
                             child: Center(
                               child: Text(
-                                'Không tìm thấy đơn hàng nào',
+                                AppLocalizations.tr('no_orders'),
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54)),
                               ),
                             ),
@@ -384,7 +385,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                                     horizontal: 4.0,
                                   ),
                                   child: Text(
-                                    'Ngày $dateStr',
+                                    dateStr,
                                     style: TextStyle(
                                       color: Theme.of(context).colorScheme.onSurface,
                                       fontSize: 16,
@@ -416,16 +417,16 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                                           context: context,
                                           builder: (context) => AlertDialog(
                                             backgroundColor: Theme.of(context).cardColor,
-                                            title: Text('Xóa đơn hàng?', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                                            content: Text('Thao tác này không thể hoàn tác.', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                                            title: Text(AppLocalizations.tr('delete'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                                            content: Text(AppLocalizations.tr('delete_confirm'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                                             actions: [
                                               TextButton(
                                                 onPressed: () => Navigator.pop(context, false),
-                                                child: Text('Hủy', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                                                child: Text(AppLocalizations.tr('cancel'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                                               ),
                                               TextButton(
                                                 onPressed: () => Navigator.pop(context, true),
-                                                child: Text('Xóa', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                                                child: Text(AppLocalizations.tr('delete'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
                                               ),
                                             ],
                                           ),
@@ -469,7 +470,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Đã chọn ${_selectedOrderIds.length}',
+                      AppLocalizations.tr('selected_count').replaceAll('{}', '${_selectedOrderIds.length}'),
                       style: TextStyle(color: Theme.of(context).scaffoldBackgroundColor, fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     Row(
@@ -489,11 +490,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                               context: context,
                               builder: (context) => AlertDialog(
                                 backgroundColor: Theme.of(context).cardColor,
-                                title: Text('Xóa đơn hàng?', style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                                content: Text('Bạn sắp xóa ${_selectedOrderIds.length} đơn hàng. Thao tác này không thể hoàn tác.', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                                title: Text(AppLocalizations.tr('delete'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                                content: Text('${AppLocalizations.tr('selected_count').replaceAll('{}', '${_selectedOrderIds.length}')}. ${AppLocalizations.tr('delete_confirm')}', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                                 actions: [
-                                  TextButton(onPressed: () => Navigator.pop(context, false), child: Text('Hủy', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)))),
-                                  TextButton(onPressed: () => Navigator.pop(context, true), child: Text('Xóa', style: TextStyle(color: Theme.of(context).colorScheme.error))),
+                                  TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocalizations.tr('cancel'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)))),
+                                  TextButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocalizations.tr('delete'), style: TextStyle(color: Theme.of(context).colorScheme.error))),
                                 ],
                               ),
                             );

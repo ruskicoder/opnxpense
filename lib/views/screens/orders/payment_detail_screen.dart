@@ -8,6 +8,7 @@ import '../../../utils/status_helpers.dart';
 import '../../../utils/currency_formatter.dart';
 import '../../../utils/ui_helpers.dart';
 import '../../widgets/banners/snackbar_banner.dart';
+import '../../../services/app_localizations.dart';
 
 class PaymentDetailScreen extends StatefulWidget {
   final String paymentId;
@@ -109,7 +110,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
     if (_formKey.currentState!.validate()) {
       double amount = CurrencyInputFormatter.extractDouble(_amountController.text.trim());
       if (amount <= 0) {
-        AppUI.showToast(context, 'Số tiền phải lớn hơn 0', type: ToastType.error);
+        AppUI.showToast(context, AppLocalizations.tr(context, 'amount_must_be_greater_than_zero'), type: ToastType.error);
         return;
       }
 
@@ -132,11 +133,11 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (c) => AlertDialog(
-              title: const Text('Cảnh báo thay đổi trạng thái'),
-              content: Text('Bạn có chắc chắn muốn đổi trạng thái thành "${paymentStatusToString(_status)}"?\n\nHành động này có thể khóa giao dịch và không thể hoàn tác nếu hoàn tất.'),
+              title: Text(AppLocalizations.tr(context, 'status_change_warning_title')),
+              content: Text(AppLocalizations.tr(context, 'status_change_warning_confirm').replaceAll('{status}', paymentStatusToString(_status))),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Hủy')),
-                TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Đồng ý')),
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(AppLocalizations.tr(context, 'cancel'))),
+                TextButton(onPressed: () => Navigator.pop(c, true), child: Text(AppLocalizations.tr(context, 'agree'))),
               ],
             ),
           );
@@ -146,7 +147,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
 
       await projectController.updatePayment(updatedPayment, oldStatus: oldStatus);
       if (mounted) {
-        TopBanner.show(context, 'Đã cập nhật giao dịch');
+        TopBanner.show(context, AppLocalizations.tr(context, 'transaction_updated_toast'));
         setState(() {
           _isEditing = false;
         });
@@ -158,16 +159,16 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xóa thanh toán?'),
-        content: const Text('Bạn có chắc chắn muốn xóa khoản thanh toán này?'),
+        title: Text(AppLocalizations.tr(context, 'delete_payment_title')),
+        content: Text(AppLocalizations.tr(context, 'delete_payment_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('Hủy', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+            child: Text(AppLocalizations.tr(context, 'cancel'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text('Xóa', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            child: Text(AppLocalizations.tr(context, 'delete_btn'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -177,7 +178,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
       await projectController.deletePayment(_payment!.id);
       if (mounted) {
         Navigator.pop(context);
-        TopBanner.show(context, 'Đã xóa thanh toán');
+        TopBanner.show(context, AppLocalizations.tr(context, 'payment_deleted_toast'));
       }
     }
   }
@@ -235,8 +236,8 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
   Widget build(BuildContext context) {
     if (_payment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Chi tiết giao dịch')),
-        body: const Center(child: Text('Giao dịch không tồn tại hoặc đã bị xóa.')),
+        appBar: AppBar(title: Text(AppLocalizations.tr(context, 'transaction_detail_title'))),
+        body: Center(child: Text(AppLocalizations.tr(context, 'transaction_not_found'))),
       );
     }
 
@@ -247,7 +248,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chi tiết giao dịch'),
+        title: Text(AppLocalizations.tr(context, 'transaction_detail_title')),
         actions: [
           if (canEdit && !_isEditing)
             IconButton(
@@ -313,13 +314,13 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
         const SizedBox(height: 32),
         const Divider(),
         const SizedBox(height: 16),
-        _buildReadOnlyField('Mã giao dịch (ID)', p.id),
-        _buildReadOnlyField('Ngày thực hiện', dateFormatter.format(p.transactionDate)),
-        _buildReadOnlyField('Phương thức', paymentMethodToString(p.method)),
-        if (p.transactionId.isNotEmpty) _buildReadOnlyField('Mã đối soát / Tham chiếu', p.transactionId),
-        if (p.purchaser != null && p.purchaser!.isNotEmpty) _buildReadOnlyField('Người mua / Người nộp', p.purchaser!),
-        if (p.accountNumber != null && p.accountNumber!.isNotEmpty) _buildReadOnlyField('Số tài khoản / Thẻ', p.accountNumber!),
-        _buildReadOnlyField('Ghi chú', p.note ?? ''),
+        _buildReadOnlyField(AppLocalizations.tr(context, 'transaction_id_label'), p.id),
+        _buildReadOnlyField(AppLocalizations.tr(context, 'execution_date_label'), dateFormatter.format(p.transactionDate)),
+        _buildReadOnlyField(AppLocalizations.tr(context, 'payment_method_label'), paymentMethodToString(p.method)),
+        if (p.transactionId.isNotEmpty) _buildReadOnlyField(AppLocalizations.tr(context, 'reconciliation_code_label'), p.transactionId),
+        if (p.purchaser != null && p.purchaser!.isNotEmpty) _buildReadOnlyField(AppLocalizations.tr(context, 'purchaser_label'), p.purchaser!),
+        if (p.accountNumber != null && p.accountNumber!.isNotEmpty) _buildReadOnlyField(AppLocalizations.tr(context, 'account_number_label'), p.accountNumber!),
+        _buildReadOnlyField(AppLocalizations.tr(context, 'note_label'), p.note ?? ''),
       ],
     );
   }
@@ -335,18 +336,18 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             keyboardType: TextInputType.number,
             inputFormatters: [CurrencyInputFormatter()],
-            decoration: _inputDecoration('Số tiền'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'payment_amount_label')),
             validator: (value) {
-              if (value == null || value.trim().isEmpty) return 'Vui lòng nhập số tiền';
+              if (value == null || value.trim().isEmpty) return AppLocalizations.tr(context, 'payment_amount_required');
               double? amount = CurrencyInputFormatter.extractDouble(value);
-              if (amount <= 0) return 'Số tiền không hợp lệ';
+              if (amount <= 0) return AppLocalizations.tr(context, 'invalid_amount_error');
               return null;
             },
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<PaymentStatus>(
             value: _status,
-            decoration: _inputDecoration('Trạng thái'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'status_label')),
             items: PaymentStatus.values.map((status) {
               return DropdownMenuItem(
                 value: status,
@@ -360,7 +361,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           const SizedBox(height: 16),
           DropdownButtonFormField<PaymentMethod>(
             value: _method,
-            decoration: _inputDecoration('Phương thức thanh toán'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'payment_method_label')),
             items: PaymentMethod.values.map((method) {
               return DropdownMenuItem(
                 value: method,
@@ -375,26 +376,26 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           TextFormField(
             controller: _transactionIdController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            decoration: _inputDecoration('Mã đối soát / Tham chiếu'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'reconciliation_code_label')),
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _purchaserController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            decoration: _inputDecoration('Người mua / Người nộp'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'purchaser_label')),
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _accountNumberController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-            decoration: _inputDecoration('Số tài khoản / Số thẻ'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'account_number_label')),
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _noteController,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             maxLines: 3,
-            decoration: _inputDecoration('Ghi chú'),
+            decoration: _inputDecoration(AppLocalizations.tr(context, 'note_label')),
           ),
           const SizedBox(height: 32),
         ],
@@ -414,7 +415,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         icon: const Icon(Icons.delete_outline),
-        label: const Text('Xóa giao dịch này', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: Text(AppLocalizations.tr(context, 'delete_transaction_btn'), style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
     );
   }
@@ -430,7 +431,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
-        child: const Text('Lưu thay đổi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        child: Text(AppLocalizations.tr(context, 'save_changes_btn'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
       ),
     );
   }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../main.dart';
 import '../../../models/project_models.dart';
 import '../../../utils/currency_formatter.dart';
+import '../../../services/app_config.dart';
+import '../../../services/app_localizations.dart';
 import '../../widgets/projects/create_project_name_input_card.dart';
 import '../../widgets/projects/create_project_budget_input_card.dart';
 
@@ -68,7 +70,7 @@ class _EditProjectScreenState extends State<EditProjectScreen> {
         endDate: _endDate,
         status: _status,
         type: _type,
-        currency: 'VND',
+        currency: appConfig.currencyCode,
       );
 
       projectController.updateProject(updatedProject);
@@ -105,7 +107,7 @@ class _EditProjectScreenState extends State<EditProjectScreen> {
                         ),
                       ),
                       Text(
-                        'Sửa Dự Án',
+                        AppLocalizations.tr('edit_project'),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 20,
@@ -241,7 +243,7 @@ class _EditProjectScreenState extends State<EditProjectScreen> {
                     Icon(Icons.save, color: Theme.of(context).colorScheme.onSurface, size: 24),
                     SizedBox(width: 10),
                     Text(
-                      'CẬP NHẬT DỰ ÁN',
+                      AppLocalizations.tr('update_project'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,

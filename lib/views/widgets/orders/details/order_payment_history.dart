@@ -4,6 +4,7 @@ import '../../cards/payment_item_card.dart';
 import '../../../../utils/status_helpers.dart';
 import '../../../../main.dart';
 import '../../banners/snackbar_banner.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderPaymentHistory extends StatelessWidget {
   final List<Payment> payments;
@@ -29,7 +30,7 @@ class OrderPaymentHistory extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Lịch sử thanh toán',
+          AppLocalizations.tr('payment_history'),
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface,
             fontSize: 18,
@@ -51,25 +52,24 @@ class OrderPaymentHistory extends StatelessWidget {
 
             return PaymentItemCard(
               p: p,
+              orderCurrency: order.currency,
               validStatuses: allowedStatuses,
               onStatusChanged: (newStatus) async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Cập nhật trạng thái?'),
+                    title: Text(AppLocalizations.tr('payment_status_confirm_title')),
                     content: Text(
-                      (newStatus == PaymentStatus.completed || newStatus == PaymentStatus.cancelled || newStatus == PaymentStatus.failed)
-                          ? 'Bạn có chắc chắn muốn chuyển trạng thái thanh toán thành "${paymentStatusToString(newStatus)}"?\n\nHành động này có thể khóa giao dịch.'
-                          : 'Xác nhận chuyển trạng thái thành "${paymentStatusToString(newStatus)}"?',
+                      '${AppLocalizations.tr('payment_status_confirm_body')} ("${paymentStatusToString(newStatus)}")?',
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: Text('Hủy', style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                        child: Text(AppLocalizations.tr('cancel'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: Text('Đồng ý', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                        child: Text(AppLocalizations.tr('agree'), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
                       ),
                     ],
                   ),
@@ -80,7 +80,7 @@ class OrderPaymentHistory extends StatelessWidget {
                   final updatedP = p.copyWith(status: newStatus);
                   await projectController.updatePayment(updatedP, oldStatus: oldStatus);
                   if (context.mounted) {
-                    TopBanner.show(context, 'Đã cập nhật trạng thái');
+                    TopBanner.show(context, AppLocalizations.tr('update_status_success'));
                   }
                 }
               },
