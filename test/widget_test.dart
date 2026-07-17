@@ -1,30 +1,27 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:smartcart/main.dart';
+import 'package:smartcart/utils/currency_formatter.dart';
+import 'package:smartcart/utils/app_format.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('CurrencyInputFormatter Tests', () {
+    test('extractDouble parses dot-separated Vietnamese Dong formatting', () {
+      expect(CurrencyInputFormatter.extractDouble('1.500.000'), 1500000.0);
+      expect(CurrencyInputFormatter.extractDouble('50.000'), 50000.0);
+      expect(CurrencyInputFormatter.extractDouble(''), 0.0);
+      expect(CurrencyInputFormatter.extractDouble('abc'), 0.0);
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('formatDouble formats double to dot-separated Vietnamese Dong', () {
+      expect(CurrencyInputFormatter.formatDouble(1500000.0), '1.500.000');
+      expect(CurrencyInputFormatter.formatDouble(50000.0), '50.000');
+      expect(CurrencyInputFormatter.formatDouble(0.0), '0');
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  group('AppFormat Tests', () {
+    test('currency formats numbers correctly', () {
+      expect(AppFormat.currency(1500000.0), '1.500.000\u00a0đ');
+      expect(AppFormat.currency(-12500.0), '-12.500\u00a0đ');
+    });
   });
 }
