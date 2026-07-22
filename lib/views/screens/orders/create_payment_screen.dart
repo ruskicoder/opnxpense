@@ -152,15 +152,16 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Column(
+    return SafeArea(
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
@@ -168,12 +169,16 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  AppLocalizations.tr(context, 'add_payment_title'),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    AppLocalizations.tr(context, 'add_payment_title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -288,7 +293,8 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: DropdownButtonFormField<PaymentMethod>(
+                               child: DropdownButtonFormField<PaymentMethod>(
+                                  isExpanded: true,
                                   value: _method,
                                   dropdownColor: Theme.of(context).dividerColor,
                                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -297,7 +303,11 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                       .map(
                                         (m) => DropdownMenuItem(
                                           value: m,
-                                          child: Text(paymentMethodToString(m)),
+                                          child: Text(
+                                            paymentMethodToString(m),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                       )
                                       .toList(),
@@ -308,7 +318,8 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: DropdownButtonFormField<PaymentStatus>(
+                               child: DropdownButtonFormField<PaymentStatus>(
+                                  isExpanded: true,
                                   value: _status,
                                   dropdownColor: Theme.of(context).dividerColor,
                                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -317,7 +328,11 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                                       .map(
                                         (s) => DropdownMenuItem(
                                           value: s,
-                                          child: Text(paymentStatusToString(s)),
+                                          child: Text(
+                                            paymentStatusToString(s),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                       )
                                       .toList(),
@@ -419,7 +434,8 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
               ),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -30,7 +30,8 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
+# Build outputs (root and nested platform/package builds)
+**/build/
 /coverage/
 
 # Symbolication related
