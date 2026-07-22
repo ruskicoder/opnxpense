@@ -4,6 +4,7 @@ import '../../../main.dart';
 import '../../../services/app_config.dart';
 import '../../../services/app_localizations.dart';
 import '../../screens/profile/unit_management_screen.dart';
+import '../../screens/profile/project_type_management_screen.dart';
 import '../banners/snackbar_banner.dart';
 
 class ProfileSettingsList extends StatefulWidget {
@@ -488,6 +489,24 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(builder: (_) => const UnitManagementScreen()),
+                        );
+                      },
+                    );
+                  },
+                ),
+                Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor, indent: 56),
+                ListenableBuilder(
+                  listenable: appConfig,
+                  builder: (context, child) {
+                    return _buildListTile(
+                      icon: Icons.category_outlined,
+                      iconColor: const Color(0xFF38EF7D),
+                      title: AppLocalizations.tr('project_type_management'),
+                      subtitle: AppLocalizations.tr('project_type_management_title'),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const ProjectTypeManagementScreen()),
                         );
                       },
                     );

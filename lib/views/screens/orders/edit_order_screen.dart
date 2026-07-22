@@ -6,7 +6,6 @@ import '../../widgets/orders/forms/order_general_info_form.dart';
 import '../../widgets/cards/bento_card.dart';
 import '../../../utils/ui_helpers.dart';
 import '../../../services/currency_service.dart';
-import '../../../services/app_config.dart';
 import '../../../services/app_localizations.dart';
 
 class EditOrderScreen extends StatefulWidget {
@@ -67,7 +66,6 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
 
   void _saveOrder() {
     if (_formKey.currentState!.validate() && _order != null) {
-
       if (_order!.orderStatus == OrderStatus.cancelled &&
           _orderStatus != OrderStatus.cancelled) {
         AppUI.showToast(context, AppLocalizations.tr(context, 'cannot_change_cancelled_order_status'), type: ToastType.error);
@@ -94,20 +92,20 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
           _orderStatus == OrderStatus.completed) {
         showDialog(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (dialogContext) => AlertDialog(
             title: Text(AppLocalizations.tr(context, 'warning_title')),
             content: Text(
               AppLocalizations.tr(context, 'skip_to_completed_confirm'),
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => Navigator.pop(dialogContext),
                 child: Text(AppLocalizations.tr(context, 'cancel')),
               ),
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context);
-                  _executeSave();
+                  Navigator.pop(dialogContext);
+                  _checkCurrencyAndSave();
                 },
                 child: Text(AppLocalizations.tr(context, 'sure_btn')),
               ),
@@ -117,19 +115,57 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
         return;
       }
       
-      _executeSave();
+      _checkCurrencyAndSave();
     }
   }
 
-  void _executeSave() {
+  void _checkCurrencyAndSave() {
+    if (_selectedCurrency != _order!.currency) {
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: Theme.of(dialogContext).cardColor,
+          title: Text(AppLocalizations.tr(context, 'order_currency_change_title')),
+          content: Text(
+            AppLocalizations.tr(context, 'order_currency_change_body')
+                .replaceAll('{old}', _order!.currency)
+                .replaceAll('{new}', _selectedCurrency),
+            style: TextStyle(color: Theme.of(dialogContext).colorScheme.onSurface),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(AppLocalizations.tr(context, 'cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _executeSave(convertValues: false);
+              },
+              child: Text(AppLocalizations.tr(context, 'currency_option_symbol_only')),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _executeSave(convertValues: true);
+              },
+              child: Text(AppLocalizations.tr(context, 'currency_option_convert_rate')),
+            ),
+          ],
+        ),
+      );
+    } else {
+      _executeSave(convertValues: false);
+    }
+  }
+
+  void _executeSave({bool convertValues = false}) async {
     final updatedOrder = _order!.copyWith(
       name: _nameController.text.trim(),
       supplier: _supplierController.text.trim(),
       goodsType: _goodsTypeController.text.trim(),
       note: _noteController.text.trim(),
       orderStatus: _orderStatus,
-      currency: _selectedCurrency,
-      exchangeRate: _selectedCurrency == _order!.currency ? _order!.exchangeRate : appConfig.getRate(_selectedCurrency),
       failedReason:
           (_orderStatus == OrderStatus.failed ||
               _orderStatus == OrderStatus.resolving ||
@@ -147,8 +183,17 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
       isScam: _isScam,
     );
 
-    projectController.updateOrder(updatedOrder);
-    Navigator.pop(context);
+    if (_selectedCurrency != _order!.currency) {
+      await projectController.updateOrderCurrency(
+        updatedOrder,
+        _selectedCurrency,
+        convertValues: convertValues,
+      );
+    } else {
+      await projectController.updateOrder(updatedOrder);
+    }
+
+    if (mounted) Navigator.pop(context);
   }
 
   @override

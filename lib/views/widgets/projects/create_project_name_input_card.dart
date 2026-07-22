@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../widgets/cards/bento_card.dart';
+import '../../../../services/app_config.dart';
 import '../../../../services/app_localizations.dart';
+import '../../../../utils/project_type_helpers.dart';
+import '../../../../utils/ui_helpers.dart';
 
 class CreateProjectNameInputCard extends StatelessWidget {
   final TextEditingController nameController;
@@ -16,44 +19,128 @@ class CreateProjectNameInputCard extends StatelessWidget {
     required this.onTypeChanged,
   });
 
-  IconData _getIconForType(String type) {
-    switch (type) {
-      case 'Xây dựng':
-        return Icons.construction;
-      case 'Sự kiện':
-        return Icons.event;
-      case 'Phần mềm':
-        return Icons.computer;
-      case 'Sản xuất':
-        return Icons.precision_manufacturing;
-      case 'Đi chợ':
-        return Icons.shopping_cart_outlined;
-      case 'Mua sắm':
-        return Icons.checkroom_outlined;
-      case 'Khác':
-      default:
-        return Icons.memory;
-    }
-  }
+  void _showAddCustomTypeDialog(BuildContext context) {
+    final nameController = TextEditingController();
+    String selectedIconKey = 'shopping_bag';
 
-  String _getTypeLabel(BuildContext context, String type) {
-    switch (type) {
-      case 'Xây dựng':
-        return AppLocalizations.tr(context, 'project_type_construction');
-      case 'Sự kiện':
-        return AppLocalizations.tr(context, 'project_type_event');
-      case 'Phần mềm':
-        return AppLocalizations.tr(context, 'project_type_software');
-      case 'Sản xuất':
-        return AppLocalizations.tr(context, 'project_type_manufacturing');
-      case 'Đi chợ':
-        return AppLocalizations.tr(context, 'project_type_market');
-      case 'Mua sắm':
-        return AppLocalizations.tr(context, 'project_type_shopping');
-      case 'Khác':
-      default:
-        return AppLocalizations.tr(context, 'project_type_other');
-    }
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return AlertDialog(
+              backgroundColor: Theme.of(context).cardColor,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Text(
+                AppLocalizations.tr('add_custom_project_type'),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.tr('type_name_label'),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: nameController,
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.tr('type_name_hint'),
+                        filled: true,
+                        fillColor: Theme.of(context).scaffoldBackgroundColor,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).dividerColor)),
+                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).dividerColor)),
+                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      AppLocalizations.tr('select_icon_label'),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Theme.of(context).dividerColor),
+                      ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: ProjectTypeHelpers.iconPalette.entries.map((entry) {
+                          final isSelected = entry.key == selectedIconKey;
+                          return InkWell(
+                            onTap: () {
+                              setModalState(() {
+                                selectedIconKey = entry.key;
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(8),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: isSelected ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2) : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+                                  width: 2,
+                                ),
+                              ),
+                              child: Icon(
+                                entry.value,
+                                color: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+                                size: 22,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(AppLocalizations.tr('cancel')),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    final name = nameController.text.trim();
+                    if (name.isEmpty) {
+                      AppUI.showToast(context, AppLocalizations.tr('type_name_required_err'), type: ToastType.error);
+                      return;
+                    }
+                    if (appConfig.projectTypeList.contains(name)) {
+                      AppUI.showToast(
+                        context,
+                        AppLocalizations.tr('type_already_exists').replaceAll('{type}', name),
+                        type: ToastType.warning,
+                      );
+                      return;
+                    }
+                    appConfig.addCustomProjectType(name, selectedIconKey);
+                    onTypeChanged(name);
+                    Navigator.pop(dialogContext);
+                  },
+                  child: Text(AppLocalizations.tr('save_changes_btn')),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -115,57 +202,79 @@ class CreateProjectNameInputCard extends StatelessWidget {
             maxLines: 3,
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            value: type,
-            dropdownColor: Theme.of(context).cardColor,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
-            decoration: InputDecoration(
-              labelText: AppLocalizations.tr(context, 'project_type_label'),
-              labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
-              filled: true,
-              fillColor: Theme.of(context).scaffoldBackgroundColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Theme.of(context).dividerColor),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Theme.of(context).dividerColor),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
-              ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            ),
-            items:
-                [
-                      'Xây dựng',
-                      'Sự kiện',
-                      'Phần mềm',
-                      'Sản xuất',
-                      'Đi chợ',
-                      'Mua sắm',
-                      'Khác',
-                    ]
-                    .map(
-                      (t) => DropdownMenuItem(
-                        value: t,
-                        child: Row(
-                          children: [
-                            Icon(
-                              _getIconForType(t),
-                              size: 20,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(_getTypeLabel(context, t)),
-                          ],
-                        ),
+          ListenableBuilder(
+            listenable: appConfig,
+            builder: (context, child) {
+              final typesList = appConfig.projectTypeList;
+              final selectedValue = typesList.contains(type) ? type : (typesList.isNotEmpty ? typesList.first : null);
+
+              return DropdownButtonFormField<String>(
+                value: selectedValue,
+                dropdownColor: Theme.of(context).cardColor,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.tr(context, 'project_type_label'),
+                  labelStyle: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
+                  filled: true,
+                  fillColor: Theme.of(context).scaffoldBackgroundColor,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: Theme.of(context).dividerColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: Theme.of(context).dividerColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                ),
+                items: [
+                  ...typesList.map(
+                    (t) => DropdownMenuItem(
+                      value: t,
+                      child: Row(
+                        children: [
+                          Icon(
+                            ProjectTypeHelpers.getIconForType(t),
+                            size: 20,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(ProjectTypeHelpers.getTypeLabel(context, t)),
+                        ],
                       ),
-                    )
-                    .toList(),
-            onChanged: onTypeChanged,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: '__ADD_CUSTOM__',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.add_circle_outline,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppLocalizations.tr('add_custom_type_option'),
+                          style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                onChanged: (val) {
+                  if (val == '__ADD_CUSTOM__') {
+                    _showAddCustomTypeDialog(context);
+                  } else {
+                    onTypeChanged(val);
+                  }
+                },
+              );
+            },
           ),
         ],
       ),

@@ -24,7 +24,13 @@ class _CreateProjectScreenState extends State<CreateProjectScreen> {
   ProjectStatus _status = ProjectStatus.inProgress;
   DateTime _startDate = DateTime.now();
   DateTime _endDate = DateTime.now().add(const Duration(days: 30));
-  String _type = 'Khác';
+  late String _type;
+
+  @override
+  void initState() {
+    super.initState();
+    _type = appConfig.projectTypeList.isNotEmpty ? appConfig.projectTypeList.first : 'Mua sắm & Cung ứng';
+  }
 
   @override
   void dispose() {

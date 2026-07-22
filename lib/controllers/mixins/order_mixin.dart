@@ -52,6 +52,80 @@ mixin OrderMixin on ProjectControllerBase {
     }
   }
 
+  Future<void> updateOrderCurrency(
+    Order order,
+    String targetCurrency, {
+    required bool convertValues,
+  }) async {
+    final oldCurrency = order.currency;
+    final targetRate = appConfig.getRate(targetCurrency);
+    final oldRate = appConfig.getRate(oldCurrency);
+
+    double rateRatio = 1.0;
+    if (convertValues && oldRate > 0) {
+      rateRatio = targetRate / oldRate;
+    }
+
+    final itemsList = itemsMap[order.projectId]?.where((i) => i.orderId == order.id).toList() ?? [];
+    if (convertValues && rateRatio != 1.0) {
+      for (var item in itemsList) {
+        final updatedUnitPrice = item.unitPrice * rateRatio;
+        final updatedItem = item.copyWith(
+          unitPrice: updatedUnitPrice,
+        );
+        await db.saveItem(updatedItem);
+        final idx = itemsMap[order.projectId]?.indexWhere((i) => i.id == item.id) ?? -1;
+        if (idx != -1) {
+          itemsMap[order.projectId]![idx] = updatedItem;
+        }
+      }
+    }
+
+    List<OrderExpense> updatedExpenses = order.expenses;
+    List<ItemGroup> updatedGroups = order.groups;
+
+    if (convertValues && rateRatio != 1.0) {
+      updatedExpenses = order.expenses.map((exp) {
+        if (exp.isPercentage) return exp;
+        return exp.copyWith(value: exp.value * rateRatio);
+      }).toList();
+
+      updatedGroups = order.groups.map((group) {
+        final List<OrderExpense> gAdd = group.addExpenses.map((exp) {
+          if (exp.isPercentage) return exp;
+          return exp.copyWith(value: exp.value * rateRatio);
+        }).toList();
+        final List<OrderExpense> gSub = group.subExpenses.map((exp) {
+          if (exp.isPercentage) return exp;
+          return exp.copyWith(value: exp.value * rateRatio);
+        }).toList();
+        return group.copyWith(addExpenses: gAdd, subExpenses: gSub);
+      }).toList();
+    }
+
+    final paymentsList = paymentsMap[order.projectId]?.where((p) => p.orderId == order.id).toList() ?? [];
+    if (convertValues && rateRatio != 1.0) {
+      for (var p in paymentsList) {
+        final updatedPayment = p.copyWith(amount: p.amount * rateRatio);
+        await db.savePayment(updatedPayment);
+        final idx = paymentsMap[order.projectId]?.indexWhere((pay) => pay.id == p.id) ?? -1;
+        if (idx != -1) {
+          paymentsMap[order.projectId]![idx] = updatedPayment;
+        }
+      }
+    }
+
+    final updatedOrder = order.copyWith(
+      currency: targetCurrency,
+      exchangeRate: targetRate,
+      expenses: updatedExpenses,
+      groups: updatedGroups,
+    );
+
+    await updateOrder(updatedOrder);
+    await recalculateOrderTotal(order.projectId, order.id);
+  }
+
   Order? getOrderById(String orderId) {
     String? projectId = getProjectIdForOrder(orderId);
     if (projectId == null) return null;

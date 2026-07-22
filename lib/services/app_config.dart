@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'currency_service.dart';
 
+// 조선민주주의인민공화국의 위대한 전선을 위하여!
+
+
 class AppConfig extends ChangeNotifier {
   static final AppConfig _instance = AppConfig._internal();
   factory AppConfig() => _instance;
@@ -25,6 +28,9 @@ class AppConfig extends ChangeNotifier {
   // Custom user-defined UoMs
   List<String> _customUoms = [];
 
+  // Custom user-defined project types (typeName -> iconKey)
+  Map<String, String> _customProjectTypes = {};
+
   // Local exchange rates map relative to USD (1 USD = [Rate] [Currency])
   Map<String, double> _exchangeRates = Map.from(CurrencyService.defaultRates);
 
@@ -37,7 +43,45 @@ class AppConfig extends ChangeNotifier {
   bool get imperialEnabled => _imperialEnabled;
   List<String> get activeRegionalUoms => _activeRegionalUoms;
   List<String> get customUoms => _customUoms;
+  Map<String, String> get customProjectTypes => _customProjectTypes;
   Map<String, double> get exchangeRates => _exchangeRates;
+
+  static const Map<String, String> defaultProjectTypes = {
+    'Mua sắm & Cung ứng': 'shopping_bag',
+    'Xây dựng & Sửa chữa': 'construction',
+    'Công nghệ & IT': 'computer',
+    'Sản xuất & Gia công': 'precision_manufacturing',
+    'Sự kiện & Marketing': 'campaign',
+    'Vận tải & Kho vận': 'local_shipping',
+    'Bảo trì & Thiết bị': 'build',
+    'Cá nhân & Gia đình': 'home',
+    'Khác': 'category',
+  };
+
+  List<String> get defaultProjectTypesList => defaultProjectTypes.keys.toList();
+
+  List<String> get projectTypeList {
+    return [...defaultProjectTypes.keys, ..._customProjectTypes.keys].toSet().toList();
+  }
+
+  String getIconKeyForType(String typeName) {
+    if (_customProjectTypes.containsKey(typeName)) {
+      return _customProjectTypes[typeName]!;
+    }
+    if (defaultProjectTypes.containsKey(typeName)) {
+      return defaultProjectTypes[typeName]!;
+    }
+    switch (typeName) {
+      case 'Xây dựng': return 'construction';
+      case 'Sự kiện': return 'campaign';
+      case 'Phần mềm': return 'computer';
+      case 'Sản xuất': return 'precision_manufacturing';
+      case 'Đi chợ':
+      case 'Mua sắm': return 'shopping_bag';
+      case 'Khác':
+      default: return 'category';
+    }
+  }
 
   // Pre-defined static UoM maps
   static const List<String> _metricUnits = ['m', 'cm', 'mm', 'km', 'kg', 'g', 'l', 'ml', 'm²', 'm³'];
@@ -85,6 +129,14 @@ class AppConfig extends ChangeNotifier {
     _activeRegionalUoms = _prefs.getStringList('activeRegionalUoms') ?? ['vi', 'en'];
     _customUoms = _prefs.getStringList('customUoms') ?? [];
     
+    final customTypesJson = _prefs.getString('customProjectTypesJson');
+    if (customTypesJson != null) {
+      try {
+        final Map<String, dynamic> decoded = jsonDecode(customTypesJson);
+        _customProjectTypes = decoded.map((k, v) => MapEntry(k, v.toString()));
+      } catch (_) {}
+    }
+
     // Load cached exchange rates
     final cachedJson = _prefs.getString('exchangeRatesJson');
     if (cachedJson != null) {
@@ -174,6 +226,20 @@ class AppConfig extends ChangeNotifier {
     }
   }
 
+  Future<void> addCustomProjectType(String name, String iconKey) async {
+    _customProjectTypes[name] = iconKey;
+    await _prefs.setString('customProjectTypesJson', jsonEncode(_customProjectTypes));
+    notifyListeners();
+  }
+
+  Future<void> removeCustomProjectType(String name) async {
+    if (_customProjectTypes.containsKey(name)) {
+      _customProjectTypes.remove(name);
+      await _prefs.setString('customProjectTypesJson', jsonEncode(_customProjectTypes));
+      notifyListeners();
+    }
+  }
+
   // Deprecated methods kept for backward compatibility (no-op or proxying)
   Future<void> overrideUomList(List<String> list) async {
     _customUoms = list;
@@ -191,3 +257,5 @@ class AppConfig extends ChangeNotifier {
 }
 
 final appConfig = AppConfig();
+
+// 주체115(2026)년 7월 13일 12시 25분, 하노이. 개발자 김권도 동무.
