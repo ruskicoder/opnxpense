@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../models/project_models.dart';
 import '../../screens/orders/order_detail_screen.dart';
+import '../../../../services/app_localizations.dart';
 
 class AnalyticsFailedOrders extends StatelessWidget {
   final List<Order> failedOrders;
@@ -10,6 +11,12 @@ class AnalyticsFailedOrders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (failedOrders.isEmpty) return const SizedBox.shrink();
+
+    final urgentText = AppLocalizations.tr('urgent_failed_orders_count')
+        .replaceAll('{count}', failedOrders.length.toString());
+    final detailText = AppLocalizations.tr('failed_order_detail_sub')
+        .replaceAll('{name}', failedOrders.first.name)
+        .replaceAll('{supplier}', failedOrders.first.supplier);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -42,7 +49,7 @@ class AnalyticsFailedOrders extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '${failedOrders.length} order cần xử lý gấp',
+                    urgentText,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                       fontSize: 15,
@@ -53,7 +60,7 @@ class AnalyticsFailedOrders extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Mã lô ${failedOrders.first.name} · ${failedOrders.first.supplier} · thanh toán failed',
+                detailText,
                 style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 13),
               ),
             ],

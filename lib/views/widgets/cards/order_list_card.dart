@@ -185,33 +185,44 @@ class OrderListCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(color: orderBgColor, borderRadius: BorderRadius.circular(6)),
-                            child: Text(
-                              orderText,
-                              style: TextStyle(color: orderTextColor, fontSize: 10, fontWeight: FontWeight.bold),
-                            ),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(color: orderBgColor, borderRadius: BorderRadius.circular(6)),
+                                child: Text(
+                                  orderText,
+                                  style: TextStyle(color: orderTextColor, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(color: payBgColor, borderRadius: BorderRadius.circular(6)),
+                                child: Text(
+                                  AppLocalizations.tr(context, 'pay_status_prefix').replaceAll('{}', payText),
+                                  style: TextStyle(color: payTextColor, fontSize: 10, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(color: payBgColor, borderRadius: BorderRadius.circular(6)),
-                            child: Text(
-                              AppLocalizations.tr(context, 'pay_status_prefix').replaceAll('{}', payText),
-                              style: TextStyle(color: payTextColor, fontSize: 10, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                      Text(
-                        AppFormat.formatDual(order.totalAmount, order.currency, order.exchangeRate),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          AppFormat.formatDual(order.totalAmount, order.currency, order.exchangeRate),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

@@ -53,10 +53,15 @@ class PaymentItemCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${dateFormatter.format(p.transactionDate)} - ${paymentMethodToString(p.method)}',
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54), fontSize: 13),
+                Expanded(
+                  child: Text(
+                    '${dateFormatter.format(p.transactionDate)} - ${paymentMethodToString(p.method)}',
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54), fontSize: 13),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
+                const SizedBox(width: 8),
                 (validStatuses.length > 1 && onStatusChanged != null)
                   ? Container(
                       height: 32,

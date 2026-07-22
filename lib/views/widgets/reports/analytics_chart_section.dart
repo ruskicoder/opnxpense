@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../../main.dart';
 import '../../../utils/app_format.dart';
+import '../../../../services/app_localizations.dart';
 
 class AnalyticsChartSection extends StatefulWidget {
   final double grandTotal;
@@ -88,7 +89,7 @@ class _AnalyticsChartSectionState extends State<AnalyticsChartSection> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tổng tiền',
+                  AppLocalizations.tr('grand_total'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
                     fontSize: 14,

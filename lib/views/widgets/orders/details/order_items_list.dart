@@ -461,7 +461,7 @@ class _OrderItemsListState extends State<OrderItemsList> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Tổng nhóm:',
+                            AppLocalizations.tr('group_total'),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                               fontWeight: FontWeight.w600,

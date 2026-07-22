@@ -95,7 +95,7 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
       onTap: () async {
         await appConfig.setTheme(key);
         await projectController.saveThemeToDb(key);
-        Navigator.pop(context);
+        if (mounted) Navigator.pop(context);
       },
     );
   }
@@ -236,7 +236,7 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
               if (jsonStr.isNotEmpty) {
                 try {
                   await projectController.importDatabaseJson(jsonStr);
-                  Navigator.pop(context);
+                  if (mounted) Navigator.pop(context);
                   if (mounted) {
                     TopBanner.show(context, AppLocalizations.tr('import_success'));
                   }
@@ -258,43 +258,45 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Theme.of(dialogContext).cardColor,
         title: Text(AppLocalizations.tr('currency_conversion_title')),
         content: Text(
           AppLocalizations.tr('currency_conversion_body')
               .replaceAll('{old}', oldCurrency)
               .replaceAll('{new}', targetCurrency),
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          style: TextStyle(color: Theme.of(dialogContext).colorScheme.onSurface),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(AppLocalizations.tr('cancel')),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context); // Close selection dialog
+              final rootNav = Navigator.of(context, rootNavigator: true);
+              Navigator.pop(dialogContext); // Close selection dialog
               _showLoadingDialog();
               try {
                 await projectController.convertDefaultCurrencyOptionA(oldCurrency, targetCurrency);
                 await appConfig.setCurrency(targetCurrency, targetSymbol);
                 await projectController.saveCurrencyToDb(targetCurrency, targetSymbol);
               } catch (_) {}
-              if (mounted) Navigator.pop(context); // Close loading dialog
+              if (mounted) rootNav.pop(); // Close loading dialog safely
             },
             child: Text(AppLocalizations.tr('option_a_convert_all')),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context); // Close selection dialog
+              final rootNav = Navigator.of(context, rootNavigator: true);
+              Navigator.pop(dialogContext); // Close selection dialog
               _showLoadingDialog();
               try {
                 await projectController.convertDefaultCurrencyOptionB(oldCurrency, targetCurrency);
                 await appConfig.setCurrency(targetCurrency, targetSymbol);
                 await projectController.saveCurrencyToDb(targetCurrency, targetSymbol);
               } catch (_) {}
-              if (mounted) Navigator.pop(context); // Close loading dialog
+              if (mounted) rootNav.pop(); // Close loading dialog safely
             },
             child: Text(AppLocalizations.tr('option_b_convert_partial')),
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../models/project_models.dart';
+import '../../../../../services/app_localizations.dart';
+import '../../../../../utils/status_helpers.dart';
 
 class ProjectFilterCriteria {
   List<ProjectStatus> statuses;
@@ -57,7 +59,7 @@ class _ProjectFilterBottomSheetState extends State<ProjectFilterBottomSheet> {
       padding: const EdgeInsets.only(top: 24, left: 24, right: 24, bottom: 32),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -67,7 +69,7 @@ class _ProjectFilterBottomSheetState extends State<ProjectFilterBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Bộ lọc & Sắp xếp Dự án',
+                AppLocalizations.tr('project_filter_sort_title'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -76,26 +78,26 @@ class _ProjectFilterBottomSheetState extends State<ProjectFilterBottomSheet> {
               ),
               TextButton(
                 onPressed: _reset,
-                child: Text('Đặt lại', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+                child: Text(AppLocalizations.tr('reset_filter_btn'), style: TextStyle(color: Theme.of(context).colorScheme.primary)),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          _buildSectionTitle('Sắp xếp theo'),
+          _buildSectionTitle(AppLocalizations.tr('sort_by')),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildChoiceChip('Mới nhất', 'newest', _sortBy, (v) => setState(() => _sortBy = 'newest')),
-              _buildChoiceChip('Cũ nhất', 'oldest', _sortBy, (v) => setState(() => _sortBy = 'oldest')),
-              _buildChoiceChip('Ngân sách cao nhất', 'highest_budget', _sortBy, (v) => setState(() => _sortBy = 'highest_budget')),
-              _buildChoiceChip('Ngân sách thấp nhất', 'lowest_budget', _sortBy, (v) => setState(() => _sortBy = 'lowest_budget')),
-              _buildChoiceChip('Tên A-Z', 'name_asc', _sortBy, (v) => setState(() => _sortBy = 'name_asc')),
+              _buildChoiceChip(AppLocalizations.tr('sort_newest'), 'newest', _sortBy, (v) => setState(() => _sortBy = 'newest')),
+              _buildChoiceChip(AppLocalizations.tr('sort_oldest'), 'oldest', _sortBy, (v) => setState(() => _sortBy = 'oldest')),
+              _buildChoiceChip(AppLocalizations.tr('sort_highest_budget'), 'highest_budget', _sortBy, (v) => setState(() => _sortBy = 'highest_budget')),
+              _buildChoiceChip(AppLocalizations.tr('sort_lowest_budget'), 'lowest_budget', _sortBy, (v) => setState(() => _sortBy = 'lowest_budget')),
+              _buildChoiceChip(AppLocalizations.tr('sort_name_asc'), 'name_asc', _sortBy, (v) => setState(() => _sortBy = 'name_asc')),
             ],
           ),
           const SizedBox(height: 24),
-          _buildSectionTitle('Trạng thái dự án'),
+          _buildSectionTitle(AppLocalizations.tr('project_status')),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -103,7 +105,7 @@ class _ProjectFilterBottomSheetState extends State<ProjectFilterBottomSheet> {
             children: ProjectStatus.values.map((status) {
               final isSelected = _selectedStatuses.contains(status);
               return FilterChip(
-                label: Text(_getStatusName(status)),
+                label: Text(projectStatusToString(status)),
                 selected: isSelected,
                 selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                 checkmarkColor: Theme.of(context).colorScheme.primary,
@@ -136,7 +138,7 @@ class _ProjectFilterBottomSheetState extends State<ProjectFilterBottomSheet> {
                 foregroundColor: Theme.of(context).scaffoldBackgroundColor,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              child: const Text('Áp dụng', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(AppLocalizations.tr('apply_filter_btn'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -169,18 +171,5 @@ class _ProjectFilterBottomSheetState extends State<ProjectFilterBottomSheet> {
       ),
       onSelected: onSelected,
     );
-  }
-
-  String _getStatusName(ProjectStatus status) {
-    switch (status) {
-      case ProjectStatus.planned:
-        return 'Lên kế hoạch';
-      case ProjectStatus.inProgress:
-        return 'Đang thực hiện';
-      case ProjectStatus.completed:
-        return 'Hoàn tất';
-      case ProjectStatus.cancelled:
-        return 'Đã hủy';
-    }
   }
 }

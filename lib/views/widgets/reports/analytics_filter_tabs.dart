@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../main.dart';
 import '../../../../models/project_models.dart';
+import '../../../../services/app_localizations.dart';
 
 class AnalyticsFilterTabs extends StatelessWidget {
   final String? selectedProjectId;
@@ -36,7 +37,7 @@ class AnalyticsFilterTabs extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Tất cả dự án',
+                AppLocalizations.tr('all_projects_option'),
                 style: TextStyle(
                   color: selectedProjectId == null
                       ? Theme.of(context).colorScheme.primary

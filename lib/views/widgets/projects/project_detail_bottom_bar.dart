@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../services/app_localizations.dart';
 
 class ProjectDetailBottomBar extends StatelessWidget {
   final VoidCallback onCreateOrder;
@@ -54,7 +55,7 @@ class ProjectDetailBottomBar extends StatelessWidget {
                   Icon(Icons.add_shopping_cart, color: Theme.of(context).colorScheme.onSurface, size: 24),
                   SizedBox(width: 10),
                   Text(
-                    'THÊM ORDER MỚI',
+                    AppLocalizations.tr('add_new_order_btn'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,

@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../utils/app_format.dart';
+import '../../../services/app_localizations.dart';
 
 class AnalyticsCategoryList extends StatelessWidget {
   final List<MapEntry<String, double>> sortedCategories;
   final double totalSpent;
   final bool isAllProjectsMode;
 
-  AnalyticsCategoryList({
+  const AnalyticsCategoryList({
     super.key,
     required this.sortedCategories,
     required this.totalSpent,
     required this.isAllProjectsMode,
   });
-
-  
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +21,9 @@ class AnalyticsCategoryList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
-            'Theo phân loại',
+            AppLocalizations.tr('by_category_title'),
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
               fontSize: 16,
@@ -162,9 +161,9 @@ class AnalyticsCategoryList extends StatelessWidget {
         }),
         if (sortedCategories.isEmpty)
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Text(
-              'Chưa có dữ liệu phân loại',
+              AppLocalizations.tr('no_category_data'),
               style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5)),
             ),
           ),

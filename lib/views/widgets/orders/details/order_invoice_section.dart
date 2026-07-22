@@ -1,11 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../utils/ui_helpers.dart';
-import 'dart:convert';
 import '../../../../models/project_models.dart';
 import '../../../../main.dart';
+import '../../../../services/app_localizations.dart';
 
 class OrderInvoiceSection extends StatefulWidget {
   final Order order;
@@ -66,7 +67,7 @@ class _OrderInvoiceSectionState extends State<OrderInvoiceSection> {
             children: [
               ListTile(
                 leading: const Icon(Icons.camera_alt),
-                title: const Text('Chụp ảnh mới'),
+                title: Text(AppLocalizations.tr('take_new_photo')),
                 onTap: () {
                   Navigator.pop(context);
                   _pickAndUploadImage(ImageSource.camera);
@@ -74,7 +75,7 @@ class _OrderInvoiceSectionState extends State<OrderInvoiceSection> {
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library),
-                title: const Text('Chọn từ thư viện'),
+                title: Text(AppLocalizations.tr('choose_from_gallery')),
                 onTap: () {
                   Navigator.pop(context);
                   _pickAndUploadImage(ImageSource.gallery);
@@ -131,17 +132,17 @@ class _OrderInvoiceSectionState extends State<OrderInvoiceSection> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xóa hóa đơn?'),
-        content: const Text('Bạn có chắc chắn muốn xóa ảnh hóa đơn này không?'),
+        title: Text(AppLocalizations.tr('delete_invoice_title')),
+        content: Text(AppLocalizations.tr('delete_invoice_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(AppLocalizations.tr('cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Xóa'),
+            child: Text(AppLocalizations.tr('delete')),
           ),
         ],
       ),
@@ -184,7 +185,7 @@ class _OrderInvoiceSectionState extends State<OrderInvoiceSection> {
                   Icon(Icons.description_outlined, color: Theme.of(context).colorScheme.primary),
                   SizedBox(width: 8),
                   Text(
-                    'Chứng từ & Hóa đơn',
+                    AppLocalizations.tr('invoice_documents_title'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -203,7 +204,7 @@ class _OrderInvoiceSectionState extends State<OrderInvoiceSection> {
                 IconButton(
                   onPressed: _showImagePickerOptions,
                   icon: Icon(Icons.add_a_photo, color: Theme.of(context).colorScheme.primary),
-                  tooltip: 'Thêm hóa đơn',
+                  tooltip: AppLocalizations.tr('invoice_documents_title'),
                 ),
             ],
           ),
@@ -274,7 +275,7 @@ class _OrderInvoiceSectionState extends State<OrderInvoiceSection> {
             const SizedBox(height: 16),
             Center(
               child: Text(
-                'Chưa có hóa đơn đính kèm',
+                AppLocalizations.tr('no_invoice_attached'),
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54), fontSize: 13),
               ),
             ),

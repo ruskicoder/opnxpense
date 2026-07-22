@@ -153,10 +153,15 @@ class DashboardBalanceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                AppLocalizations.tr('out_of_budget').replaceAll('{total}', AppFormat.currency(totalBudget)),
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8), fontSize: 13),
+              Expanded(
+                child: Text(
+                  AppLocalizations.tr('out_of_budget').replaceAll('{total}', AppFormat.currency(totalBudget)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8), fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              const SizedBox(width: 8),
               if (totalBudget > 0)
                 Text(
                   '${((totalSpent / totalBudget) * 100).toStringAsFixed(1)}%',

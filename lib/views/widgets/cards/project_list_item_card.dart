@@ -228,13 +228,21 @@ class ProjectListItemCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Text(
-                AppFormat.compactCurrency(spent + processing + disputed),
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w800),
+              Flexible(
+                child: Text(
+                  AppFormat.compactCurrency(spent + processing + disputed),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14, fontWeight: FontWeight.w800),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              Text(
-                ' / ${AppFormat.compactCurrency(project.budget)}',
-                style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 14, fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  ' / ${AppFormat.compactCurrency(project.budget)}',
+                  style: TextStyle(color: (Theme.of(context).textTheme.bodyMedium?.color ?? Theme.of(context).colorScheme.onSurface).withValues(alpha: 0.5), fontSize: 14, fontWeight: FontWeight.w600),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),

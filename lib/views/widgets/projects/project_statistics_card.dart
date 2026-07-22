@@ -45,47 +45,61 @@ class ProjectStatisticsCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${AppLocalizations.tr('spent')}: ${AppFormat.currency(totalSpent)}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    '${AppLocalizations.tr('processing')}: ${AppFormat.currency(processingAmount)}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
-                      fontSize: 13,
-                    ),
-                  ),
-                  if (disputedAmount > 0)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      '${AppLocalizations.tr('disputed')}: ${AppFormat.currency(disputedAmount)}',
-                      style: const TextStyle(
-                        color: Color(0xFFFFEBEE),
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                      '${AppLocalizations.tr('spent')}: ${AppFormat.currency(totalSpent)}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                ],
+                    Text(
+                      '${AppLocalizations.tr('processing')}: ${AppFormat.currency(processingAmount)}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
+                        fontSize: 13,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (disputedAmount > 0)
+                      Text(
+                        '${AppLocalizations.tr('disputed')}: ${AppFormat.currency(disputedAmount)}',
+                        style: const TextStyle(
+                          color: Color(0xFFFFEBEE),
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${AppLocalizations.tr('remaining')}: ${AppFormat.currency(remainingBudget)}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${AppLocalizations.tr('remaining')}: ${AppFormat.currency(remainingBudget)}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../../utils/currency_formatter.dart';
 import '../../../../utils/app_format.dart';
 import '../../../../services/app_config.dart';
+import '../../../../services/app_localizations.dart';
 
 
 class TempItem {
@@ -201,7 +202,7 @@ class CreateItemList extends StatelessWidget {
                             focusNode: focusNode,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                             decoration: _inputDecoration(context, 'ĐVT').copyWith(
-                              hintText: 'Cái...',
+                              hintText: AppLocalizations.tr('default_uom_pcs'),
                               hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.54)),
                             ),
                           );
@@ -264,7 +265,7 @@ class CreateItemList extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Thành tiền:',
+                          AppLocalizations.tr('subtotal_label'),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
                             fontSize: 13,
@@ -306,7 +307,7 @@ class CreateItemList extends StatelessWidget {
                 Icon(Icons.add_circle_outline, color: Theme.of(context).colorScheme.primary, size: 20),
                 SizedBox(width: 8),
                 Text(
-                  'Thêm vật tư',
+                  AppLocalizations.tr('add_item_title'),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.primary,
                     fontSize: 15,
