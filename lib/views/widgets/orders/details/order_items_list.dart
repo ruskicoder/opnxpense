@@ -95,14 +95,13 @@ class _OrderItemsListState extends State<OrderItemsList> {
       if (confirm != true) return;
     }
     
-    if (context.mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => EditItemScreen(item: item, projectId: widget.order.projectId),
-        ),
-      );
-    }
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditItemScreen(item: item, projectId: widget.order.projectId),
+      ),
+    );
   }
 
   void _createGroup() {
@@ -175,10 +174,13 @@ class _OrderItemsListState extends State<OrderItemsList> {
                   await projectController.updateOrder(updatedOrder);
                   await projectController.recalculateOrderTotal(updatedOrder.projectId, updatedOrder.id);
 
+                  if (!mounted) return;
                   setState(() {
                     _selectedItemIds.clear();
                   });
-                  if (mounted) TopBanner.show(context, '${AppLocalizations.tr('moved_to_group_success')} ${group.name}');
+                  if (context.mounted) {
+                    TopBanner.show(context, '${AppLocalizations.tr('moved_to_group_success')} ${group.name}');
+                  }
                 },
               );
             }).toList(),

@@ -345,7 +345,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<PaymentStatus>(
-            value: _status,
+            initialValue: _status,
             decoration: _inputDecoration(AppLocalizations.tr(context, 'status_label')),
             items: PaymentStatus.values.map((status) {
               return DropdownMenuItem(
@@ -359,7 +359,7 @@ class _PaymentDetailScreenState extends State<PaymentDetailScreen> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<PaymentMethod>(
-            value: _method,
+            initialValue: _method,
             decoration: _inputDecoration(AppLocalizations.tr(context, 'payment_method_label')),
             items: PaymentMethod.values.map((method) {
               return DropdownMenuItem(

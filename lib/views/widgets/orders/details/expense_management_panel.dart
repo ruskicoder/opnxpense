@@ -181,7 +181,7 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       isExpanded: true,
-                      value: _operant,
+                      initialValue: _operant,
                       items: [
                         DropdownMenuItem(
                           value: '+',
@@ -212,7 +212,7 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
                   Expanded(
                     child: DropdownButtonFormField<bool>(
                       isExpanded: true,
-                      value: _isPercentage,
+                      initialValue: _isPercentage,
                       items: [
                         DropdownMenuItem(
                           value: false,

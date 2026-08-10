@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import '../../models/project_models.dart';
 import '../../models/notification_models.dart';
 import '../../utils/status_helpers.dart';
@@ -153,7 +154,7 @@ mixin OrderMixin on ProjectControllerBase {
       
       return dataUrl;
     } catch (e) {
-      print('Error uploading invoice image to Base64: $e');
+      debugPrint('Error uploading invoice image to Base64: $e');
       throw Exception('Không thể mã hóa ảnh hóa đơn: $e');
     }
   }
@@ -166,7 +167,7 @@ mixin OrderMixin on ProjectControllerBase {
         await updateOrder(order.copyWith(invoiceUrls: updatedUrls));
       }
     } catch (e) {
-      print('Error deleting invoice image from Base64 array: $e');
+      debugPrint('Error deleting invoice image from Base64 array: $e');
       throw Exception('Lỗi khi xóa hóa đơn: $e');
     }
   }
@@ -210,14 +211,17 @@ mixin OrderMixin on ProjectControllerBase {
 
   bool isOrderDisputed(Order o) {
     if (o.orderStatus == OrderStatus.failed ||
-        o.orderStatus == OrderStatus.resolving)
+        o.orderStatus == OrderStatus.resolving) {
       return true;
+    }
     if (o.paymentStatus == PaymentStatus.failed ||
-        o.paymentStatus == PaymentStatus.resolving)
+        o.paymentStatus == PaymentStatus.resolving) {
       return true;
+    }
     if (o.orderStatus == OrderStatus.cancelled &&
-        o.paymentStatus == PaymentStatus.completed)
+        o.paymentStatus == PaymentStatus.completed) {
       return true;
+    }
 
     return false;
   }

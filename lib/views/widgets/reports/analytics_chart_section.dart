@@ -168,8 +168,9 @@ class _AnalyticsChartSectionState extends State<AnalyticsChartSection> {
                           interval: 1,
                           getTitlesWidget: (double value, TitleMeta meta) {
                             final int idx = value.toInt();
-                            if (idx < 0 || idx >= widget.chartData.length)
+                            if (idx < 0 || idx >= widget.chartData.length) {
                               return const SizedBox.shrink();
+                            }
                             final isMax = idx == widget.maxIdx;
 
                             String labelText;
@@ -209,8 +210,9 @@ class _AnalyticsChartSectionState extends State<AnalyticsChartSection> {
                           showTitles: true,
                           reservedSize: 40,
                           getTitlesWidget: (value, meta) {
-                            if (value == 0 || value == meta.max)
+                            if (value == 0 || value == meta.max) {
                               return const SizedBox.shrink();
+                            }
                             return Text(
                               NumberFormat.compact(
                                 locale: 'vi_VN',

@@ -532,21 +532,21 @@ class _ProfileSettingsListState extends State<ProfileSettingsList> {
                   subtitle: AppLocalizations.tr('export_json_desc'),
                   onTap: () async {
                     final jsonStr = await projectController.exportDatabaseJson();
-                    if (!mounted) return;
+                    if (!context.mounted) return;
                     showDialog(
                       context: context,
-                      builder: (_) => AlertDialog(
-                        backgroundColor: Theme.of(context).cardColor,
-                        title: Text(AppLocalizations.tr('export_json'), style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                      builder: (dialogContext) => AlertDialog(
+                        backgroundColor: Theme.of(dialogContext).cardColor,
+                        title: Text(AppLocalizations.tr('export_json'), style: TextStyle(color: Theme.of(dialogContext).colorScheme.onSurface)),
                         content: SizedBox(
-                           height: 300,
+                          height: 300,
                           width: double.maxFinite,
                           child: SingleChildScrollView(
-                            child: SelectableText(jsonStr, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12)),
+                            child: SelectableText(jsonStr, style: TextStyle(color: Theme.of(dialogContext).colorScheme.onSurface, fontSize: 12)),
                           ),
                         ),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocalizations.tr('close')))
+                          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(AppLocalizations.tr('close')))
                         ],
                       ),
                     );

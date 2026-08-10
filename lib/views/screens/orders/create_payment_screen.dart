@@ -202,7 +202,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           DropdownButtonFormField<Order>(
-                            value: _selectedOrder,
+                            initialValue: _selectedOrder,
                             dropdownColor: Theme.of(context).dividerColor,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                             decoration: _inputDecoration(AppLocalizations.tr(context, 'select_order_label')),
@@ -295,7 +295,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                               Expanded(
                                child: DropdownButtonFormField<PaymentMethod>(
                                   isExpanded: true,
-                                  value: _method,
+                                  initialValue: _method,
                                   dropdownColor: Theme.of(context).dividerColor,
                                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                   decoration: _inputDecoration(AppLocalizations.tr(context, 'payment_method_label')),
@@ -320,7 +320,7 @@ class _CreatePaymentScreenState extends State<CreatePaymentScreen> {
                               Expanded(
                                child: DropdownButtonFormField<PaymentStatus>(
                                   isExpanded: true,
-                                  value: _status,
+                                  initialValue: _status,
                                   dropdownColor: Theme.of(context).dividerColor,
                                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                                   decoration: _inputDecoration(AppLocalizations.tr(context, 'new_status_label')),

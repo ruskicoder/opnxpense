@@ -81,7 +81,7 @@ class CreateProjectBudgetInputCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<ProjectStatus>(
-            value: status,
+            initialValue: status,
             dropdownColor: Theme.of(context).cardColor,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
             decoration: InputDecoration(

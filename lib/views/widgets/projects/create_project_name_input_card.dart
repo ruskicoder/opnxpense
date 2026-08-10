@@ -209,7 +209,7 @@ class CreateProjectNameInputCard extends StatelessWidget {
               final selectedValue = typesList.contains(type) ? type : (typesList.isNotEmpty ? typesList.first : null);
 
               return DropdownButtonFormField<String>(
-                value: selectedValue,
+                initialValue: selectedValue,
                 dropdownColor: Theme.of(context).cardColor,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(

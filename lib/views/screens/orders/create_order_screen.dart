@@ -300,7 +300,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                           ),
                           const SizedBox(height: 16),
                           DropdownButtonFormField<String>(
-                            value: _selectedCurrency,
+                            initialValue: _selectedCurrency,
                             dropdownColor: Theme.of(context).cardColor,
                             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                             decoration: InputDecoration(

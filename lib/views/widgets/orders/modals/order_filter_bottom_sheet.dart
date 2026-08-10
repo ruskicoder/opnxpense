@@ -197,10 +197,15 @@ class _OrderFilterBottomSheetState extends State<OrderFilterBottomSheet> {
                     spacing: 8,
                     children: ['all', 'today', 'week', 'month'].map((range) {
                       String label = '';
-                      if (range == 'all') label = AppLocalizations.tr(context, 'date_all');
-                      else if (range == 'today') label = AppLocalizations.tr(context, 'date_today');
-                      else if (range == 'week') label = AppLocalizations.tr(context, 'date_week');
-                      else if (range == 'month') label = AppLocalizations.tr(context, 'date_month');
+                      if (range == 'all') {
+                        label = AppLocalizations.tr(context, 'date_all');
+                      } else if (range == 'today') {
+                        label = AppLocalizations.tr(context, 'date_today');
+                      } else if (range == 'week') {
+                        label = AppLocalizations.tr(context, 'date_week');
+                      } else if (range == 'month') {
+                        label = AppLocalizations.tr(context, 'date_month');
+                      }
                       return _buildChoiceChip(label, range, _dateRange, (v) => setState(() => _dateRange = range));
                     }).toList(),
                   ),

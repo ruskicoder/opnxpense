@@ -34,7 +34,7 @@ class OrderStatusDropdowns extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DropdownButtonFormField<OrderStatus>(
-          value: currentStatus,
+          initialValue: currentStatus,
           dropdownColor: Theme.of(context).cardColor,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w500),
           decoration: InputDecoration(
@@ -143,7 +143,7 @@ class OrderStatusDropdowns extends StatelessWidget {
             ),
             value: isScam,
             activeTrackColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
-            activeColor: Theme.of(context).colorScheme.error,
+            activeThumbColor: Theme.of(context).colorScheme.error,
             onChanged: onScamChanged,
           ),
         ],
