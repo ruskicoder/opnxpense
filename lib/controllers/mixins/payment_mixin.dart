@@ -40,16 +40,19 @@ mixin PaymentMixin on ProjectControllerBase {
     final order = ordersMap[projectId]?.firstWhere((o) => o.id == orderId);
     if (order == null) return;
 
+    final double roundedPaid = AppFormat.roundMonetaryValue(totalPaid, order.currency);
+    final double roundedOrderTotal = AppFormat.roundMonetaryValue(order.totalAmount, order.currency);
+
     PaymentStatus newStatus;
-    if (hasCompleted && totalPaid >= order.totalAmount) {
+    if (hasCompleted && roundedPaid >= roundedOrderTotal) {
       newStatus = PaymentStatus.completed;
     } else if (hasFailed) {
       newStatus = PaymentStatus.failed;
     } else if (hasResolving) {
       newStatus = PaymentStatus.resolving;
-    } else if (hasCancelled && totalPaid == 0 && !hasInProgress) {
+    } else if (hasCancelled && roundedPaid == 0 && !hasInProgress) {
       newStatus = PaymentStatus.cancelled;
-    } else if (totalPaid > 0 || hasInProgress) {
+    } else if (roundedPaid > 0 || hasInProgress) {
       newStatus = PaymentStatus.inProgress;
     } else {
       newStatus = PaymentStatus.notStarted;
@@ -90,16 +93,19 @@ mixin PaymentMixin on ProjectControllerBase {
         }
       }
 
+      final double roundedPaid = AppFormat.roundMonetaryValue(totalPaid, order.currency);
+      final double roundedOrderTotal = AppFormat.roundMonetaryValue(order.totalAmount, order.currency);
+
       PaymentStatus newStatus;
-      if (hasCompleted && totalPaid >= order.totalAmount) {
+      if (hasCompleted && roundedPaid >= roundedOrderTotal) {
         newStatus = PaymentStatus.completed;
       } else if (hasFailed) {
         newStatus = PaymentStatus.failed;
       } else if (hasResolving) {
         newStatus = PaymentStatus.resolving;
-      } else if (hasCancelled && totalPaid == 0 && !hasInProgress) {
+      } else if (hasCancelled && roundedPaid == 0 && !hasInProgress) {
         newStatus = PaymentStatus.cancelled;
-      } else if (totalPaid > 0 || hasInProgress) {
+      } else if (roundedPaid > 0 || hasInProgress) {
         newStatus = PaymentStatus.inProgress;
       } else {
         newStatus = PaymentStatus.notStarted;
@@ -114,6 +120,7 @@ mixin PaymentMixin on ProjectControllerBase {
       }
     }
   }
+
 
   Future<void> addPayment(Payment payment) async {
     String? projectId = getProjectIdForOrder(payment.orderId);

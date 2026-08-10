@@ -207,6 +207,7 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                         child: Row(
                           children: [
                             DropdownButton<String>(
+                              isDense: true,
                               value: exp.operant,
                               items: const [
                                 DropdownMenuItem(value: '+', child: Text('+')),
@@ -238,15 +239,17 @@ class _CreateItemGroupBottomSheetState extends State<CreateItemGroupBottomSheet>
                             ),
                             const SizedBox(width: 8),
                             DropdownButton<bool>(
+                              isDense: true,
                               value: exp.isPercentage,
                               items: [
-                                DropdownMenuItem(value: false, child: Text(widget.order.currency)),
+                                DropdownMenuItem(value: false, child: Text(widget.order.currency, overflow: TextOverflow.ellipsis)),
                                 DropdownMenuItem(value: true, child: const Text('%')),
                               ],
                               onChanged: (val) {
                                 if (val != null) setState(() => _expenses[i] = _expenses[i].copyWith(isPercentage: val));
                               },
                             ),
+
                             IconButton(
                               icon: const Icon(Icons.delete, color: Colors.red),
                               onPressed: () => setState(() => _expenses.removeAt(i)),

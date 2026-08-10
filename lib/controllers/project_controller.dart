@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:uuid/uuid.dart';
 import '../models/project_models.dart';
+import '../utils/app_format.dart';
 import 'project_controller_base.dart';
 import 'mixins/project_mixin.dart';
 import 'mixins/order_mixin.dart';
 import 'mixins/item_mixin.dart';
 import 'mixins/payment_mixin.dart';
 import '../services/app_config.dart';
+
 
 class ProjectController extends ProjectControllerBase
     with ProjectMixin, OrderMixin, ItemMixin, PaymentMixin {
@@ -220,40 +222,70 @@ class ProjectController extends ProjectControllerBase
   }
 
   Future<void> convertDefaultCurrencyOptionA(String oldCurrency, String newCurrency) async {
-    final oldRate = appConfig.getRate(oldCurrency);
     final newRate = appConfig.getRate(newCurrency);
-    final multiplier = newRate / oldRate;
 
-    // Convert projects
+    // Convert projects according to their currency relative to new currency
     for (var i = 0; i < projectsList.length; i++) {
       final p = projectsList[i];
-      final updatedP = p.copyWith(budget: p.budget * multiplier, currency: newCurrency);
+      final pRate = appConfig.getRate(p.currency);
+      final pMultiplier = newRate / (pRate <= 0 ? 1.0 : pRate);
+      final updatedBudget = AppFormat.roundMonetaryValue(p.budget * pMultiplier, newCurrency);
+      final updatedP = p.copyWith(budget: updatedBudget, currency: newCurrency);
       projectsList[i] = updatedP;
       await db.saveProject(updatedP);
     }
 
-    // Convert all orders and items
+    // Convert all orders, items, expenses, and payments
     for (var projectId in ordersMap.keys) {
       final oList = ordersMap[projectId] ?? [];
       for (var j = 0; j < oList.length; j++) {
         final order = oList[j];
-        final orderMultiplier = newRate / order.exchangeRate;
-        
-        final updatedOrder = order.copyWith(
-          goodsTotal: order.goodsTotal * orderMultiplier,
-          calculatedTotal: order.calculatedTotal * orderMultiplier,
-          currency: newCurrency,
-          exchangeRate: newRate,
-        );
-        oList[j] = updatedOrder;
-        await db.saveOrder(updatedOrder);
+        final orderCurrencyRate = appConfig.getRate(order.currency);
+        final orderMultiplier = newRate / (orderCurrencyRate <= 0 ? 1.0 : orderCurrencyRate);
 
         // Convert order items
         final items = await db.getItems(order.id);
         for (var item in items) {
-          final updatedItem = item.copyWith(unitPrice: item.unitPrice * orderMultiplier);
+          final updatedUnitPrice = AppFormat.roundMonetaryValue(item.unitPrice * orderMultiplier, newCurrency);
+          final updatedItem = item.copyWith(unitPrice: updatedUnitPrice);
           await db.saveItem(updatedItem);
         }
+
+        // Convert order expenses & groups
+        final updatedExpenses = order.expenses.map((exp) {
+          if (exp.isPercentage) return exp;
+          return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * orderMultiplier, newCurrency));
+        }).toList();
+
+        final updatedGroups = order.groups.map((group) {
+          final List<OrderExpense> gAdd = group.addExpenses.map((exp) {
+            if (exp.isPercentage) return exp;
+            return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * orderMultiplier, newCurrency));
+          }).toList();
+          final List<OrderExpense> gSub = group.subExpenses.map((exp) {
+            if (exp.isPercentage) return exp;
+            return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * orderMultiplier, newCurrency));
+          }).toList();
+          return group.copyWith(addExpenses: gAdd, subExpenses: gSub);
+        }).toList();
+
+        // Convert order payments
+        final payments = await db.getPayments(order.id);
+        for (var payment in payments) {
+          final updatedAmount = AppFormat.roundMonetaryValue(payment.amount * orderMultiplier, newCurrency);
+          final updatedPayment = payment.copyWith(amount: updatedAmount);
+          await db.savePayment(updatedPayment);
+        }
+
+        final updatedOrder = order.copyWith(
+          currency: newCurrency,
+          exchangeRate: newRate,
+          expenses: updatedExpenses,
+          groups: updatedGroups,
+        );
+        oList[j] = updatedOrder;
+        await db.saveOrder(updatedOrder);
+        await recalculateOrderTotal(projectId, order.id);
       }
     }
     await refreshData();
@@ -262,14 +294,17 @@ class ProjectController extends ProjectControllerBase
   Future<void> convertDefaultCurrencyOptionB(String oldCurrency, String newCurrency) async {
     final oldRate = appConfig.getRate(oldCurrency);
     final newRate = appConfig.getRate(newCurrency);
-    final multiplier = newRate / oldRate;
+    final multiplier = newRate / (oldRate <= 0 ? 1.0 : oldRate);
 
-    // Convert projects
+    // Convert projects matching old default currency
     for (var i = 0; i < projectsList.length; i++) {
       final p = projectsList[i];
-      final updatedP = p.copyWith(budget: p.budget * multiplier, currency: newCurrency);
-      projectsList[i] = updatedP;
-      await db.saveProject(updatedP);
+      if (p.currency == oldCurrency) {
+        final updatedBudget = AppFormat.roundMonetaryValue(p.budget * multiplier, newCurrency);
+        final updatedP = p.copyWith(budget: updatedBudget, currency: newCurrency);
+        projectsList[i] = updatedP;
+        await db.saveProject(updatedP);
+      }
     }
 
     // Convert only non-custom orders (where currency matches old default)
@@ -278,24 +313,53 @@ class ProjectController extends ProjectControllerBase
       for (var j = 0; j < oList.length; j++) {
         final order = oList[j];
         if (order.currency == oldCurrency) {
-          final updatedOrder = order.copyWith(
-            goodsTotal: order.goodsTotal * multiplier,
-            calculatedTotal: order.calculatedTotal * multiplier,
-            currency: newCurrency,
-            exchangeRate: newRate,
-          );
-          oList[j] = updatedOrder;
-          await db.saveOrder(updatedOrder);
-
           // Convert order items
           final items = await db.getItems(order.id);
           for (var item in items) {
-            final updatedItem = item.copyWith(unitPrice: item.unitPrice * multiplier);
+            final updatedUnitPrice = AppFormat.roundMonetaryValue(item.unitPrice * multiplier, newCurrency);
+            final updatedItem = item.copyWith(unitPrice: updatedUnitPrice);
             await db.saveItem(updatedItem);
           }
+
+          // Convert order expenses & groups
+          final updatedExpenses = order.expenses.map((exp) {
+            if (exp.isPercentage) return exp;
+            return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * multiplier, newCurrency));
+          }).toList();
+
+          final updatedGroups = order.groups.map((group) {
+            final List<OrderExpense> gAdd = group.addExpenses.map((exp) {
+              if (exp.isPercentage) return exp;
+              return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * multiplier, newCurrency));
+            }).toList();
+            final List<OrderExpense> gSub = group.subExpenses.map((exp) {
+              if (exp.isPercentage) return exp;
+              return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * multiplier, newCurrency));
+            }).toList();
+            return group.copyWith(addExpenses: gAdd, subExpenses: gSub);
+          }).toList();
+
+          // Convert order payments
+          final payments = await db.getPayments(order.id);
+          for (var payment in payments) {
+            final updatedAmount = AppFormat.roundMonetaryValue(payment.amount * multiplier, newCurrency);
+            final updatedPayment = payment.copyWith(amount: updatedAmount);
+            await db.savePayment(updatedPayment);
+          }
+
+          final updatedOrder = order.copyWith(
+            currency: newCurrency,
+            exchangeRate: newRate,
+            expenses: updatedExpenses,
+            groups: updatedGroups,
+          );
+          oList[j] = updatedOrder;
+          await db.saveOrder(updatedOrder);
+          await recalculateOrderTotal(projectId, order.id);
         }
       }
     }
     await refreshData();
   }
+
 }

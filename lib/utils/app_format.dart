@@ -81,4 +81,13 @@ class AppFormat {
 
     return '$originalFormatted | $convertedFormatted';
   }
+
+  static double roundMonetaryValue(double amount, String code) {
+    final bool isZeroDecimal = code == 'VND' || code == 'KPW' || code == 'RUB' || code == 'JPY' || code == 'KRW';
+    if (isZeroDecimal) {
+      return amount.roundToDouble();
+    }
+    return (amount * 100).roundToDouble() / 100.0;
+  }
 }
+

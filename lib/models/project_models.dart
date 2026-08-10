@@ -1,4 +1,5 @@
 import 'package:uuid/uuid.dart';
+import '../services/app_config.dart';
 
 enum ProjectStatus { planned, inProgress, completed, cancelled }
 
@@ -457,9 +458,12 @@ class Order {
               .toList() ??
           [],
       currency: json['currency'] as String? ?? 'VND',
-      exchangeRate: (json['exchangeRate'] as num?)?.toDouble() ?? 25400.0,
+      exchangeRate: ((json['exchangeRate'] as num?)?.toDouble() ?? 0.0) > 0
+          ? (json['exchangeRate'] as num).toDouble()
+          : appConfig.getRate(json['currency'] as String? ?? 'VND'),
     );
   }
+
 }
 
 class OrderItem {

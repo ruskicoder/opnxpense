@@ -3,9 +3,11 @@ import 'dart:convert';
 import '../../models/project_models.dart';
 import '../../models/notification_models.dart';
 import '../../utils/status_helpers.dart';
+import '../../utils/app_format.dart';
 import '../project_controller_base.dart';
 import '../../services/app_config.dart';
 import '../../services/app_localizations.dart';
+
 
 mixin OrderMixin on ProjectControllerBase {
   List<Order> getOrdersForProject(String projectId) {
@@ -69,7 +71,7 @@ mixin OrderMixin on ProjectControllerBase {
     final itemsList = itemsMap[order.projectId]?.where((i) => i.orderId == order.id).toList() ?? [];
     if (convertValues && rateRatio != 1.0) {
       for (var item in itemsList) {
-        final updatedUnitPrice = item.unitPrice * rateRatio;
+        final updatedUnitPrice = AppFormat.roundMonetaryValue(item.unitPrice * rateRatio, targetCurrency);
         final updatedItem = item.copyWith(
           unitPrice: updatedUnitPrice,
         );
@@ -87,17 +89,17 @@ mixin OrderMixin on ProjectControllerBase {
     if (convertValues && rateRatio != 1.0) {
       updatedExpenses = order.expenses.map((exp) {
         if (exp.isPercentage) return exp;
-        return exp.copyWith(value: exp.value * rateRatio);
+        return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * rateRatio, targetCurrency));
       }).toList();
 
       updatedGroups = order.groups.map((group) {
         final List<OrderExpense> gAdd = group.addExpenses.map((exp) {
           if (exp.isPercentage) return exp;
-          return exp.copyWith(value: exp.value * rateRatio);
+          return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * rateRatio, targetCurrency));
         }).toList();
         final List<OrderExpense> gSub = group.subExpenses.map((exp) {
           if (exp.isPercentage) return exp;
-          return exp.copyWith(value: exp.value * rateRatio);
+          return exp.copyWith(value: AppFormat.roundMonetaryValue(exp.value * rateRatio, targetCurrency));
         }).toList();
         return group.copyWith(addExpenses: gAdd, subExpenses: gSub);
       }).toList();
@@ -106,7 +108,7 @@ mixin OrderMixin on ProjectControllerBase {
     final paymentsList = paymentsMap[order.projectId]?.where((p) => p.orderId == order.id).toList() ?? [];
     if (convertValues && rateRatio != 1.0) {
       for (var p in paymentsList) {
-        final updatedPayment = p.copyWith(amount: p.amount * rateRatio);
+        final updatedPayment = p.copyWith(amount: AppFormat.roundMonetaryValue(p.amount * rateRatio, targetCurrency));
         await db.savePayment(updatedPayment);
         final idx = paymentsMap[order.projectId]?.indexWhere((pay) => pay.id == p.id) ?? -1;
         if (idx != -1) {
@@ -114,6 +116,7 @@ mixin OrderMixin on ProjectControllerBase {
         }
       }
     }
+
 
     final updatedOrder = order.copyWith(
       currency: targetCurrency,
@@ -251,12 +254,20 @@ mixin OrderMixin on ProjectControllerBase {
         0.0,
         (sum, order) => sum + getOrderAmountInDefaultCurrency(order),
       );
-      if ((spent + processing + disputed) > project.budget) {
+      final defaultCurrency = appConfig.currencyCode;
+      final defaultRate = appConfig.getRate(defaultCurrency);
+      final projectRate = appConfig.getRate(project.currency);
+      final projectBudgetInDefault = (project.currency == defaultCurrency)
+          ? project.budget
+          : project.budget * (defaultRate / projectRate);
+
+      if ((spent + processing + disputed) > projectBudgetInDefault) {
         count++;
       }
     }
     return count;
   }
+
 
   double getProcessingAmount() {
     return orders

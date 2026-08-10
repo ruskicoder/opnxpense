@@ -427,12 +427,19 @@ class _OrderItemsListState extends State<OrderItemsList> {
                       // Display group addition expenses
                       ...group.addExpenses.map((exp) {
                         double val = exp.evaluate(groupSubtotal);
+                        final String label = '${exp.name}${exp.isPercentage ? ' (${exp.value}%)' : ''}:';
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('${exp.name}:', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                              Expanded(
+                                child: Text(
+                                  label,
+                                  style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
                               Text('+ ${AppFormat.formatWithCodeAndSymbol(val, widget.order.currency, AppFormat.getSymbol(widget.order.currency))}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                             ],
                           ),
@@ -441,17 +448,25 @@ class _OrderItemsListState extends State<OrderItemsList> {
                       // Display group deduction expenses
                       ...group.subExpenses.map((exp) {
                         double val = exp.evaluate(groupSubtotal);
+                        final String label = '${exp.name}${exp.isPercentage ? ' (${exp.value}%)' : ''}:';
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('${exp.name}:', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
+                              Expanded(
+                                child: Text(
+                                  label,
+                                  style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
                               Text('- ${AppFormat.formatWithCodeAndSymbol(val.abs(), widget.order.currency, AppFormat.getSymbol(widget.order.currency))}', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                             ],
                           ),
                         );
                       }),
+
                       if (group.addExpenses.isNotEmpty || group.subExpenses.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),

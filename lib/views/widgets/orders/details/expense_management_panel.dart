@@ -92,12 +92,20 @@ class _ExpenseManagementPanelState extends State<ExpenseManagementPanel> {
         ...widget.order.expenses.asMap().entries.map((entry) {
           final index = entry.key;
           final expense = entry.value;
+          final double evalVal = expense.evaluate(widget.order.goodsTotal);
+          final String operantStr = expense.operant == '-' ? AppLocalizations.tr(context, 'sub_operant') : AppLocalizations.tr(context, 'add_operant');
+          final String formattedEval = AppFormat.formatWithCodeAndSymbol(evalVal.abs(), widget.order.currency, AppFormat.getSymbol(widget.order.currency));
+          final String subtitleText = expense.isPercentage
+              ? '$operantStr: ${expense.value}% ($formattedEval)'
+              : '$operantStr: ${AppFormat.formatWithCodeAndSymbol(expense.value, widget.order.currency, AppFormat.getSymbol(widget.order.currency))}';
+
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               title: Text('${expense.name} ${expense.isPercentage ? '(${expense.value}%)' : ''}'),
-              subtitle: Text('${expense.operant == '-' ? AppLocalizations.tr(context, 'sub_operant') : AppLocalizations.tr(context, 'add_operant')}: ${AppFormat.formatWithCodeAndSymbol(expense.isPercentage ? 0.0 : expense.value, widget.order.currency, AppFormat.getSymbol(widget.order.currency))}'),
+              subtitle: Text(subtitleText),
               trailing: canEdit ? Row(
+
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
@@ -172,29 +180,64 @@ class _ExpenseEditorDialogState extends State<_ExpenseEditorDialog> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true,
                       value: _operant,
                       items: [
-                        DropdownMenuItem(value: '+', child: Text(AppLocalizations.tr(context, 'add_operant'))),
-                        DropdownMenuItem(value: '-', child: Text(AppLocalizations.tr(context, 'sub_operant'))),
+                        DropdownMenuItem(
+                          value: '+',
+                          child: Text(
+                            AppLocalizations.tr(context, 'add_operant'),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: '-',
+                          child: Text(
+                            AppLocalizations.tr(context, 'sub_operant'),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
                       ],
                       onChanged: (v) { if (v != null) setState(() => _operant = v); },
-                      decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_type_label')),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.tr(context, 'expense_type_label'),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: DropdownButtonFormField<bool>(
+                      isExpanded: true,
                       value: _isPercentage,
                       items: [
-                        DropdownMenuItem(value: false, child: Text(widget.currencyCode)),
-                        DropdownMenuItem(value: true, child: const Text('%')),
+                        DropdownMenuItem(
+                          value: false,
+                          child: Text(
+                            widget.currencyCode,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: true,
+                          child: const Text('%'),
+                        ),
                       ],
                       onChanged: (v) { if (v != null) setState(() => _isPercentage = v); },
-                      decoration: InputDecoration(labelText: AppLocalizations.tr(context, 'expense_unit_label')),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.tr(context, 'expense_unit_label'),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      ),
                     ),
                   ),
                 ],
               ),
+
               const SizedBox(height: 8),
               TextFormField(
                 initialValue: _value.toString(),
